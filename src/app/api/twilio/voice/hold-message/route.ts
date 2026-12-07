@@ -7,6 +7,7 @@
  * Industry practice (LanguageLine, Boostlingo): hold music, fast connection times, clear timeout options.
  */
 import { NextRequest, NextResponse } from 'next/server';
+import twilio from 'twilio';
 import { logVoiceRequest, logVoiceResponse } from '@/lib/twilio-voice-log';
 import { getTimeoutAt, setTimeoutAt, extendTimeout } from '@/lib/hold-timeout-store';
 
@@ -33,6 +34,10 @@ function twiml(xml: string) {
   });
 }
 
+function forbidden() {
+  return new NextResponse('Forbidden', { status: 403 });
+}
+
 // Safe fallback TwiML — returned if anything throws, prevents Twilio "application error"
 function safeFallback(holdUrl: string): NextResponse {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -43,24 +48,54 @@ function safeFallback(holdUrl: string): NextResponse {
   return twiml(xml);
 }
 
+function getBase(): string {
+  return (
+    process.env.NEXTAUTH_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
+  ).replace(/\/$/, '');
+}
+
 export async function GET(req: NextRequest) {
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+  if (!authToken) return forbidden();
+  const signature = req.headers.get('x-twilio-signature') ?? '';
+  if (!signature) {
+    console.warn('[twilio/hold-message] Missing Twilio signature — rejecting');
+    return forbidden();
+  }
+  const fullUrl = `${getBase()}/api/twilio/voice/hold-message`;
   const params = Object.fromEntries(req.nextUrl.searchParams);
+  if (!twilio.validateRequest(authToken, signature, fullUrl, params)) {
+    console.warn('[twilio/hold-message] Invalid signature (GET)');
+    return forbidden();
+  }
   logVoiceRequest('hold-message', { method: 'GET', callSid: params.CallSid });
   return buildHoldResponse(params.CallSid || '', params.Digits || '', 'GET');
 }
 
 export async function POST(req: NextRequest) {
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+  if (!authToken) return forbidden();
+  const signature = req.headers.get('x-twilio-signature') ?? '';
+  if (!signature) {
+    console.warn('[twilio/hold-message] Missing Twilio signature — rejecting');
+    return forbidden();
+  }
   try {
     const body = await req.text();
     const params = Object.fromEntries(new URLSearchParams(body));
+    const fullUrl = `${getBase()}/api/twilio/voice/hold-message`;
+    if (!twilio.validateRequest(authToken, signature, fullUrl, params)) {
+      console.warn('[twilio/hold-message] Invalid signature (POST)');
+      return forbidden();
+    }
     const callSid = params.CallSid || '';
     const digits = params.Digits || '';
     logVoiceRequest('hold-message', { method: 'POST', callSid, digits });
     return await buildHoldResponse(callSid, digits, 'POST');
   } catch (err) {
     console.error('[hold-message] Unhandled error, returning safe fallback:', err);
-    const base = (process.env.NEXTAUTH_URL || 'http://localhost:3000').replace(/\/$/, '');
-    return safeFallback(`${base}/api/twilio/voice/hold-message`);
+    return safeFallback(`${getBase()}/api/twilio/voice/hold-message`);
   }
 }
 
@@ -69,9 +104,7 @@ async function buildHoldResponse(
   digits: string,
   method: string
 ): Promise<NextResponse> {
-  const base = (process.env.NEXTAUTH_URL ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
-  ).replace(/\/$/, '');
+  const base = getBase();
   const holdUrl = `${base}/api/twilio/voice/hold-message`;
 
   // Press 2: end call

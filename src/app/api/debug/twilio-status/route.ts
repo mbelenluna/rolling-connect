@@ -1,12 +1,20 @@
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 
 /**
- * Debug endpoint to verify Twilio phone IVR configuration.
+ * Admin-only debug endpoint to verify Twilio phone IVR configuration.
  * Visit /api/debug/twilio-status to see if env vars are set and webhook URL is correct.
  */
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const session = await getServerSession(authOptions);
+  const role = (session?.user as { role?: string })?.role;
+  if (role !== 'admin') {
+    return NextResponse.json({ error: 'Admin only' }, { status: 403 });
+  }
+
   const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim();
   const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
   const twimlAppSid = process.env.TWILIO_TWIML_APP_SID?.trim();

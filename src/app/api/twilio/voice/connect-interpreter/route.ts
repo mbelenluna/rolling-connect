@@ -33,7 +33,11 @@ export async function POST(req: NextRequest) {
   const baseUrl = process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
   const fullUrl = `${baseUrl.replace(/\/$/, '')}/api/twilio/voice/connect-interpreter`;
 
-  if (signature && !twilio.validateRequest(authToken, signature, fullUrl, params)) {
+  if (!signature) {
+    console.warn('[twilio/connect-interpreter] Missing Twilio signature — rejecting');
+    return new NextResponse('Forbidden', { status: 403 });
+  }
+  if (!twilio.validateRequest(authToken, signature, fullUrl, params)) {
     console.warn('[twilio/connect-interpreter] Invalid signature');
     return new NextResponse('Forbidden', { status: 403 });
   }

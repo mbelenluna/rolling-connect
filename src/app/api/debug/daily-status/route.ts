@@ -1,13 +1,21 @@
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import { createDailyMeetingToken } from '@/lib/daily';
 
 /**
- * Debug endpoint to verify Daily.co configuration.
+ * Admin-only debug endpoint to verify Daily.co configuration.
  * Visit /api/debug/daily-status to see if env vars are set and token creation works.
  */
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const session = await getServerSession(authOptions);
+  const role = (session?.user as { role?: string })?.role;
+  if (role !== 'admin') {
+    return NextResponse.json({ error: 'Admin only' }, { status: 403 });
+  }
+
   const apiKey = process.env.DAILY_API_KEY?.trim();
   const domain = process.env.DAILY_DOMAIN?.trim();
 

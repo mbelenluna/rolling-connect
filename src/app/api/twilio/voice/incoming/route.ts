@@ -70,14 +70,16 @@ async function handleIncoming(req: NextRequest) {
   const search = req.nextUrl.search ? req.nextUrl.search : '';
   const canonicalUrl = getWebhookBaseUrl() + search;
 
-  if (signature) {
-    const valid =
-      twilio.validateRequest(authToken, signature, canonicalUrl, params) ||
-      (req.url?.startsWith('http') && twilio.validateRequest(authToken, signature, req.url, params));
-    if (!valid) {
-      console.warn('[twilio/voice] Invalid signature', { canonicalUrl, reqUrl: req.url });
-      return new NextResponse('Forbidden', { status: 403 });
-    }
+  if (!signature) {
+    console.warn('[twilio/voice/incoming] Missing Twilio signature — rejecting');
+    return new NextResponse('Forbidden', { status: 403 });
+  }
+  const valid =
+    twilio.validateRequest(authToken, signature, canonicalUrl, params) ||
+    (req.url?.startsWith('http') && twilio.validateRequest(authToken, signature, req.url, params));
+  if (!valid) {
+    console.warn('[twilio/voice] Invalid signature', { canonicalUrl, reqUrl: req.url });
+    return new NextResponse('Forbidden', { status: 403 });
   }
 
   const step = req.nextUrl.searchParams.get('step');

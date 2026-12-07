@@ -39,14 +39,16 @@ async function handleLanguageMenu(req: NextRequest): Promise<NextResponse> {
   const search = req.nextUrl.search || '';
   const canonicalUrl = `${base}/api/twilio/voice/language-menu${search}`;
 
-  if (signature) {
-    const valid =
-      twilio.validateRequest(authToken, signature, canonicalUrl, params) ||
-      (req.url?.startsWith('http') && twilio.validateRequest(authToken, signature, req.url, params));
-    if (!valid) {
-      console.warn('[twilio/language-menu] Invalid signature', { canonicalUrl, reqUrl: req.url });
-      return new NextResponse('Forbidden', { status: 403 });
-    }
+  if (!signature) {
+    console.warn('[twilio/language-menu] Missing Twilio signature — rejecting');
+    return new NextResponse('Forbidden', { status: 403 });
+  }
+  const valid =
+    twilio.validateRequest(authToken, signature, canonicalUrl, params) ||
+    (req.url?.startsWith('http') && twilio.validateRequest(authToken, signature, req.url, params));
+  if (!valid) {
+    console.warn('[twilio/language-menu] Invalid signature', { canonicalUrl, reqUrl: req.url });
+    return new NextResponse('Forbidden', { status: 403 });
   }
 
   const clientId = req.nextUrl.searchParams.get('clientId') ?? '';
