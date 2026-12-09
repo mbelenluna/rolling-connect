@@ -13,8 +13,12 @@ const LIMITS: Record<string, { max: number; windowMs: number }> = {
 };
 
 function getIp(req: NextRequest): string {
+  // CF-Connecting-IP is set by Cloudflare to the true client IP and cannot be
+  // spoofed — clients cannot inject this header through Cloudflare's edge.
+  // Fall back to x-forwarded-for only when Cloudflare is not in the path.
   return (
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    req.headers.get('cf-connecting-ip') ??
+    req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ??
     req.headers.get('x-real-ip') ??
     'unknown'
   );
