@@ -33,37 +33,11 @@ function escapeXml(s: string): string {
 const ERROR_TWIML = `<?xml version="1.0" encoding="UTF-8"?><Response><Say voice="alice" language="en-US">We're sorry, we're experiencing technical difficulties. Please try again later. Goodbye.</Say><Hangup/></Response>`;
 
 export async function POST(req: NextRequest) {
-<<<<<<< HEAD
   try {
     const authToken = process.env.TWILIO_AUTH_TOKEN;
     if (!authToken) {
       return twiml(`<?xml version="1.0" encoding="UTF-8"?><Response><Say voice="alice" language="en-US">Service error. Goodbye.</Say><Hangup/></Response>`);
     }
-=======
-  const authToken = process.env.TWILIO_AUTH_TOKEN;
-  if (!authToken) {
-    return twiml(`<?xml version="1.0" encoding="UTF-8"?><Response><Say voice="alice" language="en-US">Service error. Goodbye.</Say><Hangup/></Response>`);
-  }
-
-  const body = await req.text();
-  const params = Object.fromEntries(new URLSearchParams(body));
-  const signature = req.headers.get('x-twilio-signature') ?? '';
-  const base = (process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')).replace(/\/$/, '');
-  const search = req.nextUrl.search || '';
-  const canonicalUrl = `${base}/api/twilio/voice/select-language${search}`;
-
-  if (!signature) {
-    console.warn('[twilio/select-language] Missing Twilio signature — rejecting');
-    return new NextResponse('Forbidden', { status: 403 });
-  }
-  const valid =
-    twilio.validateRequest(authToken, signature, canonicalUrl, params) ||
-    (req.url?.startsWith('http') && twilio.validateRequest(authToken, signature, req.url, params));
-  if (!valid) {
-    console.warn('[twilio/select-language] Invalid signature', { canonicalUrl, reqUrl: req.url });
-    return new NextResponse('Forbidden', { status: 403 });
-  }
->>>>>>> 7e414c5 (security: harden API endpoints and add HTTP security headers)
 
     const body = await req.text();
     const params = Object.fromEntries(new URLSearchParams(body));
