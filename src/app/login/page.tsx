@@ -8,6 +8,16 @@ import Image from 'next/image';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getTranslation, type TranslationKeys } from '@/lib/translations';
+import { FORM_LANGUAGES } from '@/lib/form-languages';
+
+const SPECIALTIES = [
+  { code: 'medical', name: 'Medical' },
+  { code: 'legal', name: 'Legal' },
+  { code: 'customer_service', name: 'Customer Service' },
+  { code: 'education', name: 'Education' },
+  { code: 'general', name: 'General' },
+  { code: 'other', name: 'Other' },
+];
 
 function t(locale: 'en' | 'es' | 'zh', key: TranslationKeys) {
   return getTranslation(locale, key);
@@ -21,6 +31,8 @@ function LoginContent() {
   const [name, setName] = useState('');
   const [organization, setOrganization] = useState('');
   const [role, setRole] = useState<'client' | 'interpreter'>('client');
+  const [languagePairs, setLanguagePairs] = useState<{ source: string; target: string }[]>([{ source: 'en', target: '' }]);
+  const [selectedSpecialties, setSelectedSpecialties] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
@@ -103,7 +115,17 @@ function LoginContent() {
         const res = await fetch('/api/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password, name, role, organization: organization.trim() || undefined }),
+          body: JSON.stringify({
+            email,
+            password,
+            name,
+            role,
+            organization: organization.trim() || undefined,
+            ...(role === 'interpreter' && {
+              languagePairs: languagePairs.filter((p) => p.source && p.target),
+              specialties: selectedSpecialties,
+            }),
+          }),
         });
         const text = await res.text();
         let data: { ok?: boolean; error?: unknown } = {};
@@ -309,6 +331,75 @@ function LoginContent() {
                       className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                     />
                   </div>
+                )}
+                {role === 'interpreter' && (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
+                        Language pairs <span className="text-slate-400 font-normal">(optional)</span>
+                      </label>
+                      <div className="space-y-2">
+                        {languagePairs.map((pair, i) => (
+                          <div key={i} className="flex gap-2 items-center">
+                            <select
+                              value={pair.source}
+                              onChange={(e) => setLanguagePairs((prev) => prev.map((p, j) => j === i ? { ...p, source: e.target.value } : p))}
+                              className="flex-1 px-2 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                            >
+                              <option value="">From…</option>
+                              {FORM_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+                            </select>
+                            <span className="text-slate-400 text-sm shrink-0">→</span>
+                            <select
+                              value={pair.target}
+                              onChange={(e) => setLanguagePairs((prev) => prev.map((p, j) => j === i ? { ...p, target: e.target.value } : p))}
+                              className="flex-1 px-2 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                            >
+                              <option value="">To…</option>
+                              {FORM_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+                            </select>
+                            {languagePairs.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => setLanguagePairs((prev) => prev.filter((_, j) => j !== i))}
+                                className="p-1 text-slate-400 hover:text-red-500 shrink-0"
+                                aria-label="Remove pair"
+                              >
+                                ✕
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setLanguagePairs((prev) => [...prev, { source: 'en', target: '' }])}
+                        className="mt-2 text-sm text-brand-600 hover:text-brand-700 hover:underline"
+                      >
+                        + Add another pair
+                      </button>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
+                        Specialties <span className="text-slate-400 font-normal">(optional)</span>
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {SPECIALTIES.map((s) => (
+                          <label key={s.code} className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={selectedSpecialties.includes(s.code)}
+                              onChange={(e) => setSelectedSpecialties((prev) =>
+                                e.target.checked ? [...prev, s.code] : prev.filter((c) => c !== s.code)
+                              )}
+                              className="rounded border-slate-300 text-brand-600 focus:ring-brand-600"
+                            />
+                            {s.name}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </>
                 )}
               </>
             )}

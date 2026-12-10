@@ -12,6 +12,8 @@ const schema = z.object({
   name: z.string().min(1),
   role: z.enum(['client', 'interpreter']),
   organization: z.string().optional(),
+  languagePairs: z.array(z.object({ source: z.string(), target: z.string() })).optional(),
+  specialties: z.array(z.string()).optional(),
 });
 
 export const dynamic = 'force-dynamic';
@@ -42,7 +44,7 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const { email, password, name, role, organization } = parsed.data;
+    const { email, password, name, role, organization, languagePairs, specialties } = parsed.data;
 
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) return NextResponse.json({ ok: false, error: 'Email already registered' }, { status: 400 });
@@ -75,8 +77,8 @@ export async function POST(req: Request) {
       await prisma.interpreterProfile.create({
         data: {
           userId: user.id,
-          languagePairs: [],
-          specialties: [],
+          languagePairs: languagePairs ?? [],
+          specialties: specialties ?? [],
         },
       });
       await prisma.interpreterAvailability.create({
