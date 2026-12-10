@@ -55,6 +55,6 @@ export async function POST(req: NextRequest) {
   ]);
 
   const baseUrl = getBaseUrl(req);
-  const redirectUrl = `${baseUrl}/login?confirmed=1&email=${encodeURIComponent(record.user.email)}&callbackUrl=${encodeURIComponent('/subscribe')}`;
+  const redirectUrl = `${baseUrl}/login?confirmed=1&email=${encodeURIComponent(record.user.email)}&callbackUrl=${encodeURIComponent('/complete-registration')}`;
   return NextResponse.json({ ok: true, redirectUrl });
 }
