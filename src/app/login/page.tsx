@@ -12,7 +12,9 @@ import { FORM_LANGUAGES } from '@/lib/form-languages';
 
 const SPECIALTIES = [
   { code: 'medical', name: 'Medical' },
+  { code: 'certified_medical', name: 'Certified Medical' },
   { code: 'legal', name: 'Legal' },
+  { code: 'certified_legal', name: 'Certified Legal' },
   { code: 'customer_service', name: 'Customer Service' },
   { code: 'education', name: 'Education' },
   { code: 'general', name: 'General' },

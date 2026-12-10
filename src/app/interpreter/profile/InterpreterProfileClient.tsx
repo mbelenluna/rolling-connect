@@ -210,12 +210,144 @@ export default function InterpreterProfileClient() {
             onChange={(e) => setEditForm((f) => ({ ...f, timeZone: e.target.value }))}
             className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
           >
-            <option value="America/Los_Angeles">Pacific (Los Angeles)</option>
-            <option value="America/Denver">Mountain (Denver)</option>
-            <option value="America/Chicago">Central (Chicago)</option>
-            <option value="America/New_York">Eastern (New York)</option>
-            <option value="UTC">UTC</option>
-            <option value="Europe/London">Europe (London)</option>
+            <optgroup label="North America">
+              <option value="America/Anchorage">Alaska (Anchorage)</option>
+              <option value="America/Los_Angeles">Pacific (Los Angeles)</option>
+              <option value="America/Denver">Mountain (Denver)</option>
+              <option value="America/Phoenix">Mountain – no DST (Phoenix)</option>
+              <option value="America/Chicago">Central (Chicago)</option>
+              <option value="America/New_York">Eastern (New York)</option>
+              <option value="America/Halifax">Atlantic (Halifax)</option>
+              <option value="America/St_Johns">Newfoundland (St. John's)</option>
+              <option value="Pacific/Honolulu">Hawaii (Honolulu)</option>
+              <option value="America/Mexico_City">Mexico City</option>
+              <option value="America/Tijuana">Tijuana</option>
+            </optgroup>
+            <optgroup label="Caribbean">
+              <option value="America/Puerto_Rico">Puerto Rico</option>
+              <option value="America/Santo_Domingo">Santo Domingo</option>
+              <option value="America/Jamaica">Jamaica</option>
+              <option value="America/Havana">Cuba (Havana)</option>
+            </optgroup>
+            <optgroup label="Central America">
+              <option value="America/Guatemala">Guatemala</option>
+              <option value="America/El_Salvador">El Salvador</option>
+              <option value="America/Tegucigalpa">Honduras (Tegucigalpa)</option>
+              <option value="America/Managua">Nicaragua (Managua)</option>
+              <option value="America/Costa_Rica">Costa Rica</option>
+              <option value="America/Panama">Panama</option>
+            </optgroup>
+            <optgroup label="South America">
+              <option value="America/Bogota">Colombia (Bogotá)</option>
+              <option value="America/Lima">Peru (Lima)</option>
+              <option value="America/Guayaquil">Ecuador (Guayaquil)</option>
+              <option value="America/Caracas">Venezuela (Caracas)</option>
+              <option value="America/La_Paz">Bolivia (La Paz)</option>
+              <option value="America/Santiago">Chile (Santiago)</option>
+              <option value="America/Argentina/Buenos_Aires">Argentina (Buenos Aires)</option>
+              <option value="America/Montevideo">Uruguay (Montevideo)</option>
+              <option value="America/Asuncion">Paraguay (Asunción)</option>
+              <option value="America/Sao_Paulo">Brazil (São Paulo)</option>
+              <option value="America/Manaus">Brazil (Manaus)</option>
+              <option value="America/Belem">Brazil (Belém)</option>
+              <option value="America/Fortaleza">Brazil (Fortaleza)</option>
+              <option value="America/Recife">Brazil (Recife)</option>
+              <option value="America/Noronha">Brazil (Fernando de Noronha)</option>
+            </optgroup>
+            <optgroup label="Europe">
+              <option value="UTC">UTC</option>
+              <option value="Europe/London">United Kingdom (London)</option>
+              <option value="Europe/Dublin">Ireland (Dublin)</option>
+              <option value="Europe/Lisbon">Portugal (Lisbon)</option>
+              <option value="Europe/Madrid">Spain (Madrid)</option>
+              <option value="Europe/Paris">France (Paris)</option>
+              <option value="Europe/Berlin">Germany (Berlin)</option>
+              <option value="Europe/Rome">Italy (Rome)</option>
+              <option value="Europe/Amsterdam">Netherlands (Amsterdam)</option>
+              <option value="Europe/Brussels">Belgium (Brussels)</option>
+              <option value="Europe/Zurich">Switzerland (Zurich)</option>
+              <option value="Europe/Vienna">Austria (Vienna)</option>
+              <option value="Europe/Warsaw">Poland (Warsaw)</option>
+              <option value="Europe/Prague">Czech Republic (Prague)</option>
+              <option value="Europe/Budapest">Hungary (Budapest)</option>
+              <option value="Europe/Bucharest">Romania (Bucharest)</option>
+              <option value="Europe/Sofia">Bulgaria (Sofia)</option>
+              <option value="Europe/Athens">Greece (Athens)</option>
+              <option value="Europe/Helsinki">Finland (Helsinki)</option>
+              <option value="Europe/Stockholm">Sweden (Stockholm)</option>
+              <option value="Europe/Oslo">Norway (Oslo)</option>
+              <option value="Europe/Copenhagen">Denmark (Copenhagen)</option>
+              <option value="Europe/Moscow">Russia (Moscow)</option>
+              <option value="Europe/Kiev">Ukraine (Kyiv)</option>
+              <option value="Europe/Minsk">Belarus (Minsk)</option>
+            </optgroup>
+            <optgroup label="Africa">
+              <option value="Africa/Cairo">Egypt (Cairo)</option>
+              <option value="Africa/Lagos">Nigeria (Lagos)</option>
+              <option value="Africa/Nairobi">Kenya (Nairobi)</option>
+              <option value="Africa/Johannesburg">South Africa (Johannesburg)</option>
+              <option value="Africa/Accra">Ghana (Accra)</option>
+              <option value="Africa/Addis_Ababa">Ethiopia (Addis Ababa)</option>
+              <option value="Africa/Casablanca">Morocco (Casablanca)</option>
+              <option value="Africa/Tunis">Tunisia (Tunis)</option>
+              <option value="Africa/Algiers">Algeria (Algiers)</option>
+              <option value="Africa/Dar_es_Salaam">Tanzania (Dar es Salaam)</option>
+              <option value="Africa/Kampala">Uganda (Kampala)</option>
+              <option value="Africa/Khartoum">Sudan (Khartoum)</option>
+            </optgroup>
+            <optgroup label="Middle East">
+              <option value="Asia/Dubai">UAE (Dubai)</option>
+              <option value="Asia/Riyadh">Saudi Arabia (Riyadh)</option>
+              <option value="Asia/Kuwait">Kuwait</option>
+              <option value="Asia/Qatar">Qatar (Doha)</option>
+              <option value="Asia/Bahrain">Bahrain</option>
+              <option value="Asia/Muscat">Oman (Muscat)</option>
+              <option value="Asia/Baghdad">Iraq (Baghdad)</option>
+              <option value="Asia/Tehran">Iran (Tehran)</option>
+              <option value="Asia/Jerusalem">Israel (Jerusalem)</option>
+              <option value="Asia/Beirut">Lebanon (Beirut)</option>
+              <option value="Asia/Damascus">Syria (Damascus)</option>
+              <option value="Asia/Amman">Jordan (Amman)</option>
+              <option value="Asia/Aden">Yemen (Aden)</option>
+            </optgroup>
+            <optgroup label="Asia">
+              <option value="Asia/Karachi">Pakistan (Karachi)</option>
+              <option value="Asia/Kolkata">India (Kolkata)</option>
+              <option value="Asia/Dhaka">Bangladesh (Dhaka)</option>
+              <option value="Asia/Colombo">Sri Lanka (Colombo)</option>
+              <option value="Asia/Kathmandu">Nepal (Kathmandu)</option>
+              <option value="Asia/Almaty">Kazakhstan (Almaty)</option>
+              <option value="Asia/Tashkent">Uzbekistan (Tashkent)</option>
+              <option value="Asia/Yangon">Myanmar (Yangon)</option>
+              <option value="Asia/Bangkok">Thailand (Bangkok)</option>
+              <option value="Asia/Ho_Chi_Minh">Vietnam (Ho Chi Minh)</option>
+              <option value="Asia/Phnom_Penh">Cambodia (Phnom Penh)</option>
+              <option value="Asia/Vientiane">Laos (Vientiane)</option>
+              <option value="Asia/Jakarta">Indonesia (Jakarta)</option>
+              <option value="Asia/Makassar">Indonesia (Makassar)</option>
+              <option value="Asia/Jayapura">Indonesia (Jayapura)</option>
+              <option value="Asia/Kuala_Lumpur">Malaysia (Kuala Lumpur)</option>
+              <option value="Asia/Singapore">Singapore</option>
+              <option value="Asia/Manila">Philippines (Manila)</option>
+              <option value="Asia/Hong_Kong">Hong Kong</option>
+              <option value="Asia/Shanghai">China (Shanghai)</option>
+              <option value="Asia/Taipei">Taiwan (Taipei)</option>
+              <option value="Asia/Seoul">South Korea (Seoul)</option>
+              <option value="Asia/Tokyo">Japan (Tokyo)</option>
+              <option value="Asia/Ulaanbaatar">Mongolia (Ulaanbaatar)</option>
+            </optgroup>
+            <optgroup label="Oceania">
+              <option value="Australia/Perth">Australia (Perth)</option>
+              <option value="Australia/Darwin">Australia (Darwin)</option>
+              <option value="Australia/Adelaide">Australia (Adelaide)</option>
+              <option value="Australia/Brisbane">Australia (Brisbane)</option>
+              <option value="Australia/Sydney">Australia (Sydney)</option>
+              <option value="Australia/Melbourne">Australia (Melbourne)</option>
+              <option value="Pacific/Auckland">New Zealand (Auckland)</option>
+              <option value="Pacific/Fiji">Fiji</option>
+              <option value="Pacific/Guam">Guam</option>
+              <option value="Pacific/Port_Moresby">Papua New Guinea</option>
+            </optgroup>
           </select>
         </div>
 
