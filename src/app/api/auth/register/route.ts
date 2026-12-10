@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { generateClientId } from '@/lib/client-id';
-import { sendEmailConfirmation, sendInterpreterWelcomeEmail } from '@/lib/email';
+import { sendEmailConfirmation, sendInterpreterWelcomeEmail, sendNewClientNotification } from '@/lib/email';
 import { z } from 'zod';
 
 const schema = z.object({
@@ -68,6 +68,7 @@ export async function POST(req: Request) {
         data: { userId: user.id, token, expiresAt },
       });
       sendEmailConfirmation(email, name, token).catch((e) => console.error('Confirmation email failed:', e));
+      sendNewClientNotification(name, email, orgName).catch((e) => console.error('Admin notification email failed:', e));
     }
 
     if (role === 'interpreter') {

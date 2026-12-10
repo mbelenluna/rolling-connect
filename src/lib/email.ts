@@ -385,6 +385,51 @@ export async function sendApprovalEmail(
   }
 }
 
+export async function sendNewClientNotification(
+  clientName: string,
+  clientEmail: string,
+  orgName: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!process.env.SENDGRID_API_KEY) return { ok: false, error: 'SENDGRID_API_KEY not configured' };
+
+  const adminUrl = `${getBaseUrl()}/admin/users`;
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">
+  <p>A new client has registered on Rolling Connect and is awaiting approval.</p>
+
+  <table style="border-collapse: collapse; width: 100%; margin: 16px 0;">
+    <tr><td style="padding: 6px 12px; font-weight: 600; background: #f8fafc; border: 1px solid #e2e8f0;">Name</td><td style="padding: 6px 12px; border: 1px solid #e2e8f0;">${escapeHtml(clientName)}</td></tr>
+    <tr><td style="padding: 6px 12px; font-weight: 600; background: #f8fafc; border: 1px solid #e2e8f0;">Email</td><td style="padding: 6px 12px; border: 1px solid #e2e8f0;">${escapeHtml(clientEmail)}</td></tr>
+    <tr><td style="padding: 6px 12px; font-weight: 600; background: #f8fafc; border: 1px solid #e2e8f0;">Organization</td><td style="padding: 6px 12px; border: 1px solid #e2e8f0;">${escapeHtml(orgName)}</td></tr>
+  </table>
+
+  <p><a href="${escapeHtml(adminUrl)}" style="color: #2A61B5;">Review and approve in the admin panel →</a></p>
+</body>
+</html>
+  `.trim();
+
+  try {
+    await sgMail.send({
+      to: 'info@rolling-translations.com',
+      from: FROM,
+      replyTo: clientEmail,
+      subject: `New client registration: ${clientName}`,
+      html,
+    });
+    return { ok: true };
+  } catch (err) {
+    console.error('Send new client notification error:', err);
+    return { ok: false, error: err instanceof Error ? err.message : 'Failed to send' };
+  }
+}
+
 function escapeHtml(s: string): string {
   return s
     .replace(/&/g, '&amp;')

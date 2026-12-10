@@ -10,6 +10,7 @@ type User = {
   approvedAt: string | null;
   rejectedAt: string | null;
   createdAt: string;
+  emailConfirmedAt: string | null;
   languagePairs?: { source: string; target: string }[];
   specialties?: string[];
   opiRateCents?: number | null;
@@ -192,6 +193,7 @@ export default function AdminUsersClient() {
         <td className="p-4">{u.email}</td>
         <td className="p-4">
           <span className={`text-sm font-medium ${approved ? 'text-green-600' : rejected ? 'text-red-600' : 'text-amber-600'}`}>{status}</span>
+          {!u.emailConfirmedAt && <span className="ml-2 text-xs text-slate-400">(email unverified)</span>}
         </td>
         <td className="p-4 text-slate-500 text-sm">{new Date(u.createdAt).toLocaleDateString()}</td>
         <td className="p-4">

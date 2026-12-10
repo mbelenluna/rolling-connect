@@ -19,6 +19,7 @@ export async function GET() {
       approvedAt: Date | null;
       rejectedAt: Date | null;
       createdAt: Date;
+      emailConfirmedAt: Date | null;
       languagePairs?: { source: string; target: string }[];
       specialties?: string[];
       opiRateCents?: number | null;
@@ -34,6 +35,7 @@ export async function GET() {
           approvedAt: true,
           rejectedAt: true,
           createdAt: true,
+          emailConfirmedAt: true,
           interpreterProfile: { select: { languagePairs: true, specialties: true, opiRateCents: true, vriRateCents: true } },
         },
         orderBy: { createdAt: 'desc' },
@@ -52,6 +54,7 @@ export async function GET() {
           approvedAt: u.approvedAt,
           rejectedAt: u.rejectedAt,
           createdAt: u.createdAt,
+          emailConfirmedAt: u.emailConfirmedAt,
           languagePairs,
           specialties,
           opiRateCents: profile?.opiRateCents ?? null,
@@ -64,7 +67,7 @@ export async function GET() {
         select: { id: true, email: true, name: true, role: true, createdAt: true },
         orderBy: { createdAt: 'desc' },
       });
-      users = basic.map((u) => ({ ...u, approvedAt: null, rejectedAt: null, languagePairs: [], specialties: [] }));
+      users = basic.map((u) => ({ ...u, approvedAt: null, rejectedAt: null, emailConfirmedAt: null, languagePairs: [], specialties: [] }));
     }
 
     return NextResponse.json(users);
