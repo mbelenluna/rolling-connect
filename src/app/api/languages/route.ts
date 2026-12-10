@@ -30,24 +30,12 @@ const FALLBACK_LANGUAGES = FORM_LANGUAGES.map((l, i) => ({
   active: true,
 }));
 
+// Languages currently offered on the platform. Expand this set as interpreters are onboarded.
+const OFFERED_LANGUAGE_CODES = new Set(['en', 'es']);
+
 export async function GET() {
-  let languages = await prisma.language.findMany({
-    where: { active: true },
-    orderBy: { name: 'asc' },
-  });
-  if (languages.length === 0) {
-    languages = FALLBACK_LANGUAGES;
-  }
-  const filtered = languages.filter(
-    (l) => !isDuplicateChinese({ code: l.code, name: l.name }) && l.code !== 'en'
-  );
-  // Normalize display names for zh-cmn and yue (DB may have old "Chinese"/"Cantonese")
-  const normalized = filtered.map((l) => {
-    if (l.code === 'zh-cmn') return { ...l, name: 'Chinese Mandarin' };
-    if (l.code === 'yue') return { ...l, name: 'Chinese Cantonese' };
-    return l;
-  });
   // Include English first for source language (default: "I speak English")
   const englishEntry = { id: 'fallback-en', code: 'en', name: 'English', active: true };
-  return NextResponse.json([englishEntry, ...normalized]);
+  const spanishEntry = { id: 'fallback-es', code: 'es', name: 'Spanish', active: true };
+  return NextResponse.json([englishEntry, spanishEntry]);
 }

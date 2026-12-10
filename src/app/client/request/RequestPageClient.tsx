@@ -391,6 +391,7 @@ export default function RequestPageClient() {
                 <option key={l.code} value={l.code}>{getTranslatedLanguageName(locale, l.code, l.name)}</option>
               ))}
             </select>
+            <p className="mt-1.5 text-xs text-slate-500">Currently offering Spanish. More languages coming soon.</p>
           </div>
         </div>
 

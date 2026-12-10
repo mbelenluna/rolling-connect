@@ -319,18 +319,23 @@ function LoginContent() {
                   </select>
                 </div>
                 {role === 'client' && (
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">
-                      {t(locale, 'organization')} <span className="text-slate-400 font-normal">({t(locale, 'optional')})</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={organization}
-                      onChange={(e) => setOrganization(e.target.value)}
-                      placeholder={t(locale, 'organizationPlaceholder')}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
-                    />
-                  </div>
+                  <>
+                    <div className="rounded-lg bg-blue-50 border border-blue-100 px-4 py-3 text-sm text-blue-800">
+                      We are currently offering <strong>Spanish</strong> interpretation. More languages will be available soon.
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">
+                        {t(locale, 'organization')} <span className="text-slate-400 font-normal">({t(locale, 'optional')})</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={organization}
+                        onChange={(e) => setOrganization(e.target.value)}
+                        placeholder={t(locale, 'organizationPlaceholder')}
+                        className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                      />
+                    </div>
+                  </>
                 )}
                 {role === 'interpreter' && (
                   <>
