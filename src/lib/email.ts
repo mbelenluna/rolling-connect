@@ -4,8 +4,8 @@ if (process.env.SENDGRID_API_KEY) {
   sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 }
 
-const FROM = 'Rolling Connect <info@rolling-connect.com>';
-const REPLY_TO = 'info@rolling-connect.com';
+const FROM = 'Rolling Connect <info@rolling-translations.com>';
+const REPLY_TO = 'info@rolling-translations.com';
 
 function getBaseUrl(): string {
   let url: string;
