@@ -233,6 +233,7 @@ export default function InterpreterProfileClient() {
             </optgroup>
             <optgroup label="Caribbean">
               <option value="America/Puerto_Rico">Puerto Rico</option>
+              <option value="America/Port-au-Prince">Haiti (Port-au-Prince)</option>
               <option value="America/Santo_Domingo">Santo Domingo</option>
               <option value="America/Jamaica">Jamaica</option>
               <option value="America/Havana">Cuba (Havana)</option>
