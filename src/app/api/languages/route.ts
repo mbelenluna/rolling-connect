@@ -30,11 +30,30 @@ const FALLBACK_LANGUAGES = FORM_LANGUAGES.map((l, i) => ({
   active: true,
 }));
 
-// Languages currently offered on the platform. Expand this set as interpreters are onboarded.
-const OFFERED_LANGUAGE_CODES = new Set(['en', 'es']);
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const all = searchParams.get('all') === '1';
 
-export async function GET() {
-  // Include English first for source language (default: "I speak English")
+  // AI interpretation supports all languages; human is Spanish-only for now.
+  if (all) {
+    let languages = await prisma.language.findMany({
+      where: { active: true },
+      orderBy: { name: 'asc' },
+    });
+    if (languages.length === 0) languages = FALLBACK_LANGUAGES;
+    const filtered = languages.filter(
+      (l) => !isDuplicateChinese({ code: l.code, name: l.name }) && l.code !== 'en'
+    );
+    const normalized = filtered.map((l) => {
+      if (l.code === 'zh-cmn') return { ...l, name: 'Chinese Mandarin' };
+      if (l.code === 'yue') return { ...l, name: 'Chinese Cantonese' };
+      return l;
+    });
+    const englishEntry = { id: 'fallback-en', code: 'en', name: 'English', active: true };
+    return NextResponse.json([englishEntry, ...normalized]);
+  }
+
+  // Human interpreters: Spanish only (expand as more linguists are onboarded).
   const englishEntry = { id: 'fallback-en', code: 'en', name: 'English', active: true };
   const spanishEntry = { id: 'fallback-es', code: 'es', name: 'Spanish', active: true };
   return NextResponse.json([englishEntry, spanishEntry]);

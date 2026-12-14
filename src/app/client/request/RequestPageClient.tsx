@@ -18,6 +18,8 @@ export default function RequestPageClient() {
   const [step, setStep] = useState<'form' | 'matching' | 'assigned' | 'error' | 'billing_error' | 'no_match'>('form');
   const [orgs, setOrgs] = useState<{ id: string; name: string; phoneClientId?: string | null }[]>([]);
   const [languages, setLanguages] = useState<{ code: string; name: string }[]>([]);
+  const [humanLanguages, setHumanLanguages] = useState<{ code: string; name: string }[]>([]);
+  const [aiLanguages, setAiLanguages] = useState<{ code: string; name: string }[]>([]);
   const [specialties, setSpecialties] = useState<{ code: string; name: string }[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -50,7 +52,8 @@ export default function RequestPageClient() {
       .then((r) => r.json())
       .then((data) => Array.isArray(data) ? setOrgs(data) : setOrgs([]))
       .catch(() => setOrgs([]));
-    fetch('/api/languages').then((r) => r.json()).then(setLanguages).catch(console.error);
+    fetch('/api/languages').then((r) => r.json()).then((data) => { setHumanLanguages(data); setLanguages(data); }).catch(console.error);
+    fetch('/api/languages?all=1').then((r) => r.json()).then(setAiLanguages).catch(console.error);
     fetch('/api/specialties').then((r) => r.json()).then(setSpecialties).catch(console.error);
   }, []);
 
@@ -323,7 +326,7 @@ export default function RequestPageClient() {
           <div className="grid grid-cols-2 gap-4">
             <button
               type="button"
-              onClick={() => setForm((f) => ({ ...f, interpretationType: 'human' }))}
+              onClick={() => { setLanguages(humanLanguages); setForm((f) => ({ ...f, interpretationType: 'human', targetLanguage: '' })); }}
               className={`flex flex-col items-center gap-3 p-6 rounded-xl border-2 transition text-left ${
                 form.interpretationType === 'human'
                   ? 'border-brand-600 bg-brand-50'
@@ -337,7 +340,7 @@ export default function RequestPageClient() {
             </button>
             <button
               type="button"
-              onClick={() => setForm((f) => ({ ...f, interpretationType: 'ai' }))}
+              onClick={() => { setLanguages(aiLanguages); setForm((f) => ({ ...f, interpretationType: 'ai', targetLanguage: '' })); }}
               className={`flex flex-col items-center gap-3 p-6 rounded-xl border-2 transition text-left ${
                 form.interpretationType === 'ai'
                   ? 'border-brand-600 bg-brand-50'
@@ -391,7 +394,9 @@ export default function RequestPageClient() {
                 <option key={l.code} value={l.code}>{getTranslatedLanguageName(locale, l.code, l.name)}</option>
               ))}
             </select>
-            <p className="mt-1.5 text-xs text-slate-500">Currently offering Spanish. More languages coming soon.</p>
+            {form.interpretationType === 'human' && (
+              <p className="mt-1.5 text-xs text-slate-500">Human interpretation currently available in Spanish. More languages coming soon.</p>
+            )}
           </div>
         </div>
 
