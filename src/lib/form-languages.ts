@@ -51,6 +51,7 @@ export const FORM_LANGUAGES: FormLanguage[] = [
   { code: 'ne', name: 'Nepali' },
   { code: 'pl', name: 'Polish' },
   { code: 'pt', name: 'Portuguese' },
+  { code: 'ps', name: 'Pashto' },
   { code: 'pa', name: 'Punjabi' },
   { code: 'ro', name: 'Romanian' },
   { code: 'ru', name: 'Russian' },
