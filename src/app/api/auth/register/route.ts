@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { generateClientId } from '@/lib/client-id';
 import { sendEmailConfirmation, sendInterpreterWelcomeEmail, sendNewClientNotification } from '@/lib/email';
+import { appendLinguistRow } from '@/lib/google-sheets';
 import { z } from 'zod';
 
 const schema = z.object({
@@ -85,6 +86,15 @@ export async function POST(req: Request) {
         data: { userId: user.id, status: 'offline' },
       });
       sendInterpreterWelcomeEmail(email, name).catch((e) => console.error('Interpreter welcome email failed:', e));
+      appendLinguistRow({
+        registeredAt: new Date().toISOString(),
+        name,
+        email,
+        languagePairs: (languagePairs ?? []).map((p) => `${p.source}→${p.target}`).join(', '),
+        specialties: (specialties ?? []).join(', '),
+        timezone: '',
+        userId: user.id,
+      }).catch((e) => console.error('Sheets append failed:', e));
     }
 
     if (process.env.NODE_ENV !== 'production') console.log('[register] Created user', user.id, user.email);
