@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { sendInterpreterWelcomeEmail } from '@/lib/email';
+import { sendInterpreterWelcomeEmail, sendEmailConfirmation } from '@/lib/email';
 
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
@@ -15,6 +15,17 @@ export async function POST(request: Request) {
 
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
+
+  if (user.role === 'client') {
+    // resend email confirmation link for clients
+    const crypto = await import('crypto');
+    const token = crypto.randomBytes(32).toString('hex');
+    await prisma.emailConfirmationToken.create({
+      data: { userId: user.id, token, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) },
+    });
+    const result = await sendEmailConfirmation(email, user.name ?? email, token);
+    return NextResponse.json({ ok: result.ok, error: result.error });
+  }
 
   const result = await sendInterpreterWelcomeEmail(email, user.name ?? email);
   return NextResponse.json({ ok: result.ok, error: result.error });
