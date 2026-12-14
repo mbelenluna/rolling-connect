@@ -7,6 +7,10 @@ if (process.env.SENDGRID_API_KEY) {
 const FROM = 'Rolling Connect <info@rolling-translations.com>';
 const REPLY_TO = 'info@rolling-translations.com';
 
+const LOGO_HEADER = `<div style="text-align:center;margin-bottom:24px;">
+  <img src="https://rolling-connect.com/logo.png" alt="Rolling Connect" width="80" height="80" style="border-radius:50%;">
+</div>`;
+
 function getBaseUrl(): string {
   let url: string;
   if (process.env.NEXTAUTH_URL) {
@@ -35,7 +39,7 @@ export async function sendEmailConfirmation(to: string, name: string, token: str
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">
+<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">${LOGO_HEADER}
   <p>Welcome to Rolling Connect!</p>
   
   <p>Please <a href="${escapeHtml(confirmUrl)}" style="color: #2A61B5;">click here</a> to verify your email address and start using your account.</p>
@@ -80,7 +84,7 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<{ ok: 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">
+<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">${LOGO_HEADER}
   <p>Dear ${escapeHtml(name)},</p>
   
   <p>Welcome to Rolling Connect, our OPI/VRI platform. We're pleased to have you on board.</p>
@@ -146,7 +150,7 @@ export async function sendContractDetailsToAdmin(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">
+<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">${LOGO_HEADER}
   <p>A client has indicated they have an existing contract with Rolling Translations LLC.</p>
   
   <p><strong>User:</strong> ${escapeHtml(userName)} (${escapeHtml(userEmail)})</p>
@@ -185,7 +189,7 @@ export async function sendInterpreterWelcomeEmail(to: string, name: string): Pro
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">
+<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">${LOGO_HEADER}
   <p>Dear ${escapeHtml(name)},</p>
   
   <p>Welcome to Rolling Connect. We appreciate your interest in working with us and look forward to potentially collaborating with you.</p>
@@ -255,7 +259,7 @@ export async function sendMfaCode(to: string, name: string, code: string): Promi
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">
+<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">${LOGO_HEADER}
   <p>Dear ${escapeHtml(name)},</p>
   <p>Your Rolling Connect verification code is:</p>
   <p style="font-size: 36px; font-weight: bold; letter-spacing: 8px; text-align: center; color: #2A61B5; background: #f1f5f9; padding: 16px; border-radius: 8px;">${escapeHtml(code)}</p>
@@ -293,7 +297,7 @@ export async function sendPasswordResetEmail(to: string, name: string, token: st
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">
+<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">${LOGO_HEADER}
   <p>Dear ${escapeHtml(name)},</p>
   
   <p>We received a request to reset your password for your Rolling Connect account.</p>
@@ -351,7 +355,7 @@ export async function sendApprovalEmail(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">
+<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">${LOGO_HEADER}
   <p>Dear ${escapeHtml(name)},</p>
   
   <p>Your account has been approved! Congratulations.</p>
@@ -401,7 +405,7 @@ export async function sendNewClientNotification(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">
+<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">${LOGO_HEADER}
   <p>A new client has registered on Rolling Connect and is awaiting approval.</p>
 
   <table style="border-collapse: collapse; width: 100%; margin: 16px 0;">
