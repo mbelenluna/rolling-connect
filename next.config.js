@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  serverExternalPackages: ['googleapis', 'google-auth-library'],
   // Generates a self-contained .next/standalone build that traces only the
   // files actually used at runtime — eliminates unused node_modules from the
   // deployment footprint and enables Phase 2 (standalone start command).
