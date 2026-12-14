@@ -85,7 +85,10 @@ export async function POST(req: Request) {
       await prisma.interpreterAvailability.create({
         data: { userId: user.id, status: 'offline' },
       });
-      sendInterpreterWelcomeEmail(email, name).catch((e) => console.error('Interpreter welcome email failed:', e));
+      sendInterpreterWelcomeEmail(email, name).then((r) => {
+        if (!r.ok) console.error('[register] Interpreter welcome email failed:', r.error);
+        else console.log('[register] Welcome email sent to', email);
+      }).catch((e) => console.error('[register] Welcome email exception:', e?.message ?? e));
       appendLinguistRow({
         registeredAt: new Date().toISOString(),
         name,
