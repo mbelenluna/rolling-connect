@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getTranslatedLanguageName, getTranslatedSpecialtyName } from '@/lib/translations';
 
@@ -10,6 +11,8 @@ type Specialty = { code: string; name: string };
 
 export default function InterpreterProfileClient() {
   const { locale } = useLanguage();
+  const searchParams = useSearchParams();
+  const isSetup = searchParams.get('setup') === '1';
   const [profile, setProfile] = useState<{
     languagePairs: LanguagePair[];
     specialties: string[];
@@ -135,6 +138,11 @@ export default function InterpreterProfileClient() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-slate-900 mb-2">Profile</h1>
+      {isSetup && (
+        <div className="mb-5 rounded-lg bg-brand-50 border border-brand-200 px-4 py-3 text-sm text-brand-800">
+          <strong>Welcome! One more step before you start.</strong> Please add your language pairs and specialties below so we can match you with the right requests. You can update these at any time.
+        </div>
+      )}
       <p className="text-slate-600 mb-6">
         Set your working languages and specialties. You will only receive job offers that match your skills.
       </p>

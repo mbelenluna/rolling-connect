@@ -98,6 +98,8 @@ export const authOptions: NextAuthOptions = {
             data: { userId: newUser.id, status: 'offline' },
           });
           sendInterpreterWelcomeEmail(email, name).catch((e) => console.error('Interpreter welcome email failed:', e));
+          // New Google interpreter: send to profile setup before the dashboard
+          return '/interpreter/profile?setup=1';
         } else {
           const { generateClientId } = await import('@/lib/client-id');
           const phoneClientId = await generateClientId();
