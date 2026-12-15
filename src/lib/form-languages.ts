@@ -4,10 +4,11 @@
  * Chinese: only Mandarin and Cantonese (no generic "Chinese").
  */
 
-export type FormLanguage = { code: string; name: string };
+export type FormLanguage = { code: string; name: string; vriOnly?: boolean };
 
 /** All form languages (same set as API fallback). Order: alphabetical by name. */
 export const FORM_LANGUAGES: FormLanguage[] = [
+  { code: 'asl', name: 'ASL (American Sign Language)', vriOnly: true },
   { code: 'sq', name: 'Albanian' },
   { code: 'am', name: 'Amharic' },
   { code: 'ar', name: 'Arabic' },

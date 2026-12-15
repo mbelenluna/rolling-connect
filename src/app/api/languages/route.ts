@@ -23,11 +23,12 @@ function isDuplicateChinese(lang: { code: string; name: string }): boolean {
   return false;
 }
 
-const FALLBACK_LANGUAGES = FORM_LANGUAGES.map((l, i) => ({
+const FALLBACK_LANGUAGES = FORM_LANGUAGES.map((l) => ({
   id: `fallback-${l.code}`,
   code: l.code,
   name: l.name,
   active: true,
+  vriOnly: l.vriOnly ?? false,
 }));
 
 export async function GET(request: Request) {
@@ -53,8 +54,9 @@ export async function GET(request: Request) {
     return NextResponse.json([englishEntry, ...normalized]);
   }
 
-  // Human interpreters: Spanish only (expand as more linguists are onboarded).
-  const englishEntry = { id: 'fallback-en', code: 'en', name: 'English', active: true };
-  const spanishEntry = { id: 'fallback-es', code: 'es', name: 'Spanish', active: true };
-  return NextResponse.json([englishEntry, spanishEntry]);
+  // Human interpreters: Spanish + ASL (VRI only). Expand as more linguists onboard.
+  const englishEntry = { id: 'fallback-en', code: 'en', name: 'English', active: true, vriOnly: false };
+  const spanishEntry = { id: 'fallback-es', code: 'es', name: 'Spanish', active: true, vriOnly: false };
+  const aslEntry = { id: 'fallback-asl', code: 'asl', name: 'ASL (American Sign Language)', active: true, vriOnly: true };
+  return NextResponse.json([englishEntry, spanishEntry, aslEntry]);
 }

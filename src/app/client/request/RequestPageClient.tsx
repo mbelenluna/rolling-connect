@@ -361,7 +361,16 @@ export default function RequestPageClient() {
           <label className="block text-sm font-medium text-slate-700 mb-1">{t('serviceType')}</label>
           <select
             value={form.serviceType}
-            onChange={(e) => setForm((f) => ({ ...f, serviceType: e.target.value as 'OPI' | 'VRI' }))}
+            onChange={(e) => {
+              const st = e.target.value as 'OPI' | 'VRI';
+              setForm((f) => ({
+                ...f,
+                serviceType: st,
+                // clear ASL selection if switching away from VRI
+                targetLanguage: st !== 'VRI' && f.targetLanguage === 'asl' ? '' : f.targetLanguage,
+                sourceLanguage: st !== 'VRI' && f.sourceLanguage === 'asl' ? 'en' : f.sourceLanguage,
+              }));
+            }}
             className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
           >
             <option value="OPI">{t('opiAudio')}</option>
@@ -377,7 +386,7 @@ export default function RequestPageClient() {
               onChange={(e) => setForm((f) => ({ ...f, sourceLanguage: e.target.value }))}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
             >
-              {languages.map((l) => (
+              {languages.filter((l) => !(l as { vriOnly?: boolean }).vriOnly || form.serviceType === 'VRI').map((l) => (
                 <option key={l.code} value={l.code}>{getTranslatedLanguageName(locale, l.code, l.name)}</option>
               ))}
             </select>
@@ -390,7 +399,7 @@ export default function RequestPageClient() {
               className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600 ${!form.targetLanguage ? 'border-amber-400 bg-amber-50/50' : 'border-slate-200'}`}
             >
               <option value="">{t('selectTargetLanguage')}</option>
-              {languages.map((l) => (
+              {languages.filter((l) => !(l as { vriOnly?: boolean }).vriOnly || form.serviceType === 'VRI').map((l) => (
                 <option key={l.code} value={l.code}>{getTranslatedLanguageName(locale, l.code, l.name)}</option>
               ))}
             </select>
