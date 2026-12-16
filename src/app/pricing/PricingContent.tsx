@@ -80,7 +80,7 @@ export default function PricingContent() {
 
       <div className="mt-10">
         <Link
-          href="/login?register=1"
+          href="/register"
           className="inline-flex px-6 py-3 bg-brand-600 text-white rounded-xl font-semibold hover:bg-brand-700 transition"
         >
           {t('getStarted')}

@@ -39,22 +39,26 @@ export async function POST(req: NextRequest) {
     include: { user: true },
   });
 
-  if (!record || record.expiresAt < new Date()) {
+  if (!record || record.user.role !== 'client' || record.expiresAt < new Date()) {
     return NextResponse.json(
       { error: 'This verification link has expired or has already been used. Please request a new one.' },
       { status: 400 }
     );
   }
 
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: record.userId },
-      data: { emailConfirmedAt: new Date() },
-    }),
-    prisma.emailConfirmationToken.delete({ where: { id: record.id } }),
-  ]);
+  const confirmed = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${record.userId} FOR UPDATE`;
+    const now = new Date();
+    const consumed = await tx.emailConfirmationToken.deleteMany({
+      where: { id: record.id, token, expiresAt: { gt: now }, user: { role: 'client' } },
+    });
+    if (!consumed.count) return false;
+    await tx.user.update({ where: { id: record.userId }, data: { emailConfirmedAt: now } });
+    return true;
+  });
+  if (!confirmed) return NextResponse.json({ error: 'This verification link is no longer valid.' }, { status: 400 });
 
   const baseUrl = getBaseUrl(req);
-  const redirectUrl = `${baseUrl}/login?confirmed=1&email=${encodeURIComponent(record.user.email)}&callbackUrl=${encodeURIComponent('/complete-registration')}`;
+  const redirectUrl = `${baseUrl}/login?confirmed=1&email=${encodeURIComponent(record.user.email)}&callbackUrl=%2Fcomplete-registration`;
   return NextResponse.json({ ok: true, redirectUrl });
 }

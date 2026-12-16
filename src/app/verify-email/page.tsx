@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getTranslation, type TranslationKeys } from '@/lib/translations';
+import { registrationCopy } from '@/lib/registration-copy';
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
@@ -71,6 +72,9 @@ function VerifyEmailContent() {
             className="inline-block w-full py-3 text-center bg-brand-600 text-white font-medium rounded-lg hover:bg-brand-700 transition"
           >
             {t('backToSignIn')}
+          </Link>
+          <Link href="/account-type" className="mt-4 block text-center text-sm font-medium text-brand-700 hover:underline">
+            {registrationCopy[locale].changeType}
           </Link>
         </div>
       </div>

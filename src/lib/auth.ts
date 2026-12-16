@@ -4,7 +4,8 @@ import GoogleProvider from 'next-auth/providers/google';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { prisma } from './prisma';
-import { sendEmailConfirmation, sendInterpreterWelcomeEmail } from './email';
+import { createSelfServeAccount } from './account-registration';
+import { cookies } from 'next/headers';
 import { logAudit } from './audit';
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
@@ -54,11 +55,11 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
       const isGoogle = account?.provider === 'google-client' || account?.provider === 'google-interpreter';
       if (isGoogle) {
         const email = user.email;
-        if (!email) return false;
+        if (!email || (profile as { email_verified?: boolean } | undefined)?.email_verified !== true) return false;
 
         const existing = await prisma.user.findUnique({ where: { email } });
         if (existing) {
@@ -69,75 +70,36 @@ export const authOptions: NextAuthOptions = {
           return true;
         }
 
-        const isInterpreter = account.provider === 'google-interpreter';
-        const role = isInterpreter ? 'interpreter' : 'client';
-        const name = user.name ?? email.split('@')[0];
-
-        const passwordHash = await bcrypt.hash(
-          `oauth_${Math.random().toString(36).slice(2)}_${Date.now()}`,
-          10
-        );
-        const newUser = await prisma.user.create({
-          data: {
-            email,
-            passwordHash,
-            name,
-            role,
-          },
-        });
-
-        if (isInterpreter) {
-          await prisma.interpreterProfile.create({
-            data: {
-              userId: newUser.id,
-              languagePairs: [],
-              specialties: [],
-            },
-          });
-          await prisma.interpreterAvailability.create({
-            data: { userId: newUser.id, status: 'offline' },
-          });
-          sendInterpreterWelcomeEmail(email, name).catch((e) => console.error('Interpreter welcome email failed:', e));
-          // New Google interpreter: send to profile setup before the dashboard
-          return '/interpreter/profile?setup=1';
-        } else {
-          const { generateClientId } = await import('@/lib/client-id');
-          const phoneClientId = await generateClientId();
-          const org = await prisma.organization.create({
-            data: {
-              name: `${newUser.name}'s Organization`,
-              billingEmail: email,
-              phoneClientId,
-            },
-          });
-          await prisma.organizationMember.create({
-            data: { organizationId: org.id, userId: newUser.id, role: 'owner' },
-          });
-          const token = crypto.randomBytes(32).toString('hex');
-          const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000); // 14 days
-          await prisma.emailConfirmationToken.create({
-            data: { userId: newUser.id, token, expiresAt },
-          });
-          sendEmailConfirmation(email, newUser.name, token).catch((e) => console.error('Confirmation email failed:', e));
+        const role = account.provider === 'google-interpreter' ? 'interpreter' : 'client';
+        // NextAuth sets this HTTP-only cookie when starting OAuth. Only a dedicated
+        // registration form chooses a callback containing the matching registration role.
+        const jar = await cookies();
+        const callbackUrl = (jar.get('__Secure-next-auth.callback-url') ?? jar.get('next-auth.callback-url'))?.value;
+        const registration = callbackUrl ? new URL(callbackUrl, process.env.NEXTAUTH_URL || 'http://localhost:3000') : null;
+        if (registration?.pathname !== '/dashboard' || registration.searchParams.get('registration') !== role) {
+          return '/login?error=GoogleRegistrationRequired';
         }
+        await createSelfServeAccount({
+          email,
+          name: user.name ?? email.split('@')[0],
+          role,
+          passwordHash: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10),
+        });
         return true;
       }
       return true;
     },
     async jwt({ token, user, account }) {
-      if (user && account?.provider === 'credentials') {
-        token.id = (user as { id?: string }).id;
-        token.role = (user as { role?: string }).role;
-      }
-      if ((account?.provider === 'google-client' || account?.provider === 'google-interpreter') && token.email) {
-        const dbUser = await prisma.user.findUnique({
-          where: { email: token.email as string },
-        });
-        if (dbUser) {
-          token.id = dbUser.id;
-          token.role = dbUser.role;
-        }
-      }
+      const credentialsId = account?.provider === 'credentials' ? user?.id : undefined;
+      const googleEmail = account?.provider === 'google-client' || account?.provider === 'google-interpreter'
+        ? token.email
+        : undefined;
+      const userId = credentialsId ?? token.id;
+      const lookup = userId ? { id: userId } : googleEmail ? { email: googleEmail } : null;
+      const current = lookup ? await prisma.user.findUnique({ where: lookup, select: { id: true, role: true } }) : null;
+      // Sessions must use the current account type, including sessions issued before a correction.
+      token.id = current?.id;
+      token.role = current?.role;
       return token;
     },
     async session({ session, token }) {

@@ -44,7 +44,8 @@ export async function GET(req: Request) {
       where: { id: userId },
       select: { role: true },
     });
-    const role = user?.role;
+    if (!user) redirect('/subscribe?error=invalid_flow');
+    const role = user.role;
 
     let customerId: string;
     let mandateId: string;
@@ -75,8 +76,8 @@ export async function GET(req: Request) {
       redirect(`/subscribe?error=confirm_failed&errorDetail=${encodeURIComponent(apiMsg.slice(0, 100))}`);
     }
     // Billing state transition: reauthorization complete → active, clear disabled fields
-    await prisma.user.update({
-      where: { id: userId },
+    const updated = await prisma.user.updateMany({
+      where: { id: userId, role },
       data: {
         goCardlessCustomerId: customerId,
         goCardlessMandateId: mandateId,
@@ -87,6 +88,8 @@ export async function GET(req: Request) {
         ...(role === 'client' && { approvedAt: new Date(), registrationPath: 'gocardless' }),
       },
     });
+
+    if (!updated.count) redirect('/dashboard');
 
     await prisma.goCardlessRedirectSession.update({
       where: { id: redirectSession.id },

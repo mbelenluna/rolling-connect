@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { registrationCopy } from '@/lib/registration-copy';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getTranslation, type TranslationKeys } from '@/lib/translations';
 
@@ -173,6 +174,9 @@ export default function CompleteRegistrationClient({
     <div className="max-w-lg mx-auto p-8 bg-white rounded-xl border border-slate-200">
       <h1 className="text-2xl font-bold text-slate-900 mb-2">{t('emailConfirmedTitle')}</h1>
       <p className="text-slate-600 mb-6">{t('contractQuestion')}</p>
+      <Link href="/account-type" className="mb-4 inline-block text-sm font-medium text-brand-700 hover:underline">
+        {registrationCopy[locale].changeType}
+      </Link>
 
       <div className="space-y-4">
         <button

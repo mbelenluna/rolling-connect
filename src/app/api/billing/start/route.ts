@@ -32,12 +32,13 @@ export async function POST() {
 
     const sessionToken = generateSessionToken();
 
-    const redirectSession = await prisma.goCardlessRedirectSession.create({
-      data: {
-        userId,
-        sessionToken,
-      },
+    const redirectSession = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
+      const user = await tx.user.findUnique({ where: { id: userId }, select: { role: true } });
+      if (!user || user.role !== session.user.role) return null;
+      return tx.goCardlessRedirectSession.create({ data: { userId, sessionToken } });
     });
+    if (!redirectSession) return NextResponse.json({ error: 'Account type changed. Reload and try again.' }, { status: 409 });
 
     const { redirectFlowId, redirectUrl } = await createRedirectFlow({
       user: { email, name },

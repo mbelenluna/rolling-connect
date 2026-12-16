@@ -21,10 +21,11 @@ export async function POST(
     if (!user) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     if (user.role !== 'client') return NextResponse.json({ error: 'Only clients can be rejected' }, { status: 400 });
 
-    await prisma.user.update({
-      where: { id },
+    const updated = await prisma.user.updateMany({
+      where: { id, role: 'client' },
       data: { rejectedAt: new Date(), approvedAt: null },
     });
+    if (!updated.count) return NextResponse.json({ error: 'Account type changed. Refresh before reviewing.' }, { status: 409 });
 
     const { logAudit } = await import('@/lib/audit');
     logAudit({ userId: (session.user as { id?: string }).id, action: 'user_rejected', entityType: 'user', entityId: id, metadata: { targetEmail: user.email, targetRole: 'client' } });

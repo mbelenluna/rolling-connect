@@ -25,10 +25,11 @@ export async function POST() {
     return NextResponse.json({ error: 'Invalid registration path' }, { status: 400 });
   }
 
-  await prisma.user.update({
-    where: { id: userId },
+  const updated = await prisma.user.updateMany({
+    where: { id: userId, role: 'client' },
     data: { approvedAt: new Date() },
   });
+  if (!updated.count) return NextResponse.json({ error: 'Account type changed. Reload and try again.' }, { status: 409 });
 
   return NextResponse.json({ ok: true });
 }

@@ -23,10 +23,11 @@ export async function POST(req: Request) {
   const name = session.user.name;
   if (!userId || !email || !name) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  await prisma.user.update({
-    where: { id: userId },
+  const updated = await prisma.user.updateMany({
+    where: { id: userId, role: 'client' },
     data: { registrationPath: 'contract' },
   });
+  if (!updated.count) return NextResponse.json({ error: 'Account type changed. Reload and try again.' }, { status: 409 });
 
   await sendContractDetailsToAdmin(email, name, contractDetails);
 

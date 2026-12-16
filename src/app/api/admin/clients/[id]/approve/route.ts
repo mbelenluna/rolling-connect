@@ -22,10 +22,11 @@ export async function POST(
     if (!user) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     if (user.role !== 'client') return NextResponse.json({ error: 'Only clients can be approved' }, { status: 400 });
 
-    await prisma.user.update({
-      where: { id },
+    const updated = await prisma.user.updateMany({
+      where: { id, role: 'client' },
       data: { approvedAt: new Date(), rejectedAt: null },
     });
+    if (!updated.count) return NextResponse.json({ error: 'Account type changed. Refresh before reviewing.' }, { status: 409 });
 
     sendApprovalEmail(user.email, user.name, 'client').catch((e) =>
       console.error('Approval email failed:', e)

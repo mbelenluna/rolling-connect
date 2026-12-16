@@ -38,7 +38,7 @@ export default function HomeContent() {
                 {t(locale, 'signIn')}
               </Link>
               <Link
-                href="/login?register=1"
+                href="/register"
                 className="px-3 sm:px-4 py-2 bg-brand-600 text-white rounded-lg font-medium hover:bg-brand-700 transition text-sm sm:text-base"
               >
                 {t(locale, 'register')}
@@ -68,7 +68,7 @@ export default function HomeContent() {
           </p>
           <div className="flex gap-3 sm:gap-4 justify-center flex-wrap px-2">
             <Link
-              href="/login?register=1"
+              href="/register"
               className="px-8 py-4 bg-brand-600 text-white rounded-xl font-semibold hover:bg-brand-700 transition shadow-lg shadow-brand-600/25"
             >
               {t(locale, 'getStarted')}
@@ -370,7 +370,7 @@ export default function HomeContent() {
               <h2 className="text-2xl sm:text-3xl font-bold text-white mb-6">{t(locale, 'getStartedToday')}</h2>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
-                  href="/login?register=1"
+                  href="/register"
                   className="w-full sm:w-auto px-8 py-3.5 bg-white text-brand-700 rounded-xl font-semibold hover:bg-brand-50 transition shadow-md"
                 >
                   {t(locale, 'getStarted')}

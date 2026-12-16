@@ -13,6 +13,7 @@ const schema = z.object({
   name: z.string().min(1),
   role: z.enum(['client', 'interpreter']),
   organization: z.string().optional(),
+  confirmClient: z.boolean().optional(),
   languagePairs: z.array(z.object({ source: z.string(), target: z.string() })).optional(),
   specialties: z.array(z.string()).optional(),
 });
@@ -45,7 +46,8 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const { email, password, name, role, organization, languagePairs, specialties } = parsed.data;
+    const { email, password, name, role, organization, languagePairs, specialties, confirmClient } = parsed.data;
+    if (role === 'client' && !confirmClient) return jsonError('Confirm that you want to register as a client.', 400);
 
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) return NextResponse.json({ ok: false, error: 'Email already registered' }, { status: 400 });

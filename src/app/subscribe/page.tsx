@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { registrationCopy } from '@/lib/registration-copy';
 import Image from 'next/image';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getTranslation, type TranslationKeys } from '@/lib/translations';
@@ -86,6 +87,9 @@ export default function SubscribePage() {
               className="mt-6 block w-full py-3 bg-brand-600 text-white font-medium rounded-lg hover:bg-brand-700 text-center transition"
             >
               {t('backToHome')}
+            </Link>
+            <Link href="/account-type" className="mt-4 block text-center text-sm font-medium text-brand-700 hover:underline">
+              {registrationCopy[locale].changeType}
             </Link>
           </div>
         </div>

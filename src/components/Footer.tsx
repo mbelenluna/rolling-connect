@@ -36,7 +36,7 @@ export default function Footer() {
     { href: '/', label: t('footerHome') },
     { href: '/pricing', label: t('transparentPricing') },
     { href: '/login', label: t('signIn') },
-    { href: '/login?register=1', label: t('register') },
+    { href: '/register', label: t('register') },
   ];
 
   let links = publicLinks;

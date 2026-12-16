@@ -16,10 +16,10 @@ function random6Digit(): string {
 /**
  * Generate a unique 6-digit Client ID. Retries on collision.
  */
-export async function generateClientId(): Promise<string> {
+export async function generateClientId(db: Pick<typeof prisma, 'organization'> = prisma): Promise<string> {
   for (let i = 0; i < MAX_ATTEMPTS; i++) {
     const id = random6Digit();
-    const existing = await prisma.organization.findFirst({
+    const existing = await db.organization.findFirst({
       where: { phoneClientId: id },
     });
     if (!existing) return id;
