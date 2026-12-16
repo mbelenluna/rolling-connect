@@ -243,7 +243,7 @@ function LoginContent({ registrationRole }: RegistrationProps) {
       </header>
       <div className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
-          <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-8">
+          <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-4 sm:p-8">
             {registeredClient ? (
               <div className="text-center py-4">
                 <h1 className="text-2xl font-bold text-slate-900 mb-4">{t(locale, 'registrationSuccessTitle')}</h1>
@@ -360,20 +360,22 @@ function LoginContent({ registrationRole }: RegistrationProps) {
                       </label>
                       <div className="space-y-2">
                         {languagePairs.map((pair, i) => (
-                          <div key={i} className="flex gap-2 items-center">
+                          <div key={i} className="flex min-w-0 items-center gap-2">
                             <select
+                              aria-label={'Source language, pair ' + (i + 1)}
                               value={pair.source}
                               onChange={(e) => setLanguagePairs((prev) => prev.map((p, j) => j === i ? { ...p, source: e.target.value } : p))}
-                              className="flex-1 px-2 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                              className="h-11 min-w-0 flex-1 px-2 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                             >
                               <option value="">From…</option>
                               {FORM_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
                             </select>
-                            <span className="text-slate-400 text-sm shrink-0">→</span>
+                            <span aria-hidden="true" className="text-slate-400 text-sm shrink-0">→</span>
                             <select
+                              aria-label={'Target language, pair ' + (i + 1)}
                               value={pair.target}
                               onChange={(e) => setLanguagePairs((prev) => prev.map((p, j) => j === i ? { ...p, target: e.target.value } : p))}
-                              className="flex-1 px-2 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
+                              className="h-11 min-w-0 flex-1 px-2 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-brand-600 focus:border-brand-600"
                             >
                               <option value="">To…</option>
                               {FORM_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
@@ -382,7 +384,7 @@ function LoginContent({ registrationRole }: RegistrationProps) {
                               <button
                                 type="button"
                                 onClick={() => setLanguagePairs((prev) => prev.filter((_, j) => j !== i))}
-                                className="p-1 text-slate-400 hover:text-red-500 shrink-0"
+                                className="grid h-11 w-8 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600"
                                 aria-label="Remove pair"
                               >
                                 ✕
