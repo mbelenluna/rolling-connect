@@ -337,13 +337,13 @@ export default function HomeContent() {
               },
               {
                 icon: 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z',
-                label: 'Certified',
+                label: 'Human interpreters',
                 sub: 'Vetted professionals',
               },
               {
                 icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
                 label: 'On-demand',
-                sub: 'Connect in seconds',
+                sub: 'Subject to availability',
               },
             ].map((p) => (
               <div key={p.label} className="flex flex-col items-center text-center gap-3">
@@ -382,6 +382,9 @@ export default function HomeContent() {
                   {t(locale, 'transparentPricing')}
                 </Link>
               </div>
+              <Link href="/trust" className="inline-block mt-5 text-white underline underline-offset-4">
+                {locale === 'es' ? 'Guía para clientes (en inglés)' : locale === 'zh' ? '客户指南（英文）' : 'Client guide · Privacy, qualifications and call charges'}
+              </Link>
             </div>
           </div>
         </div>
