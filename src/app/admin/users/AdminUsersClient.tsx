@@ -411,17 +411,17 @@ export default function AdminUsersClient() {
         <section className="mb-8">
           <h2 className="text-lg font-semibold text-slate-900 mb-3">Interpreters</h2>
           <div className="overflow-x-auto">
-            <table className="w-full bg-white rounded-xl border border-slate-200">
+            <table className="min-w-[1400px] bg-white rounded-xl border border-slate-200">
               <thead>
                 <tr className="border-b border-slate-200">
-                  <th className="text-left p-4 font-medium text-slate-900">Name</th>
-                  <th className="text-left p-4 font-medium text-slate-900">Email</th>
-                  <th className="text-left p-4 font-medium text-slate-900">Language Pairs</th>
-                  <th className="text-left p-4 font-medium text-slate-900">Specialties</th>
-                  <th className="text-left p-4 font-medium text-slate-900">Rates</th>
-                  <th className="text-left p-4 font-medium text-slate-900">Status</th>
-                  <th className="text-left p-4 font-medium text-slate-900">Created</th>
-                  <th className="text-left p-4 font-medium text-slate-900">Actions</th>
+                  <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Name</th>
+                  <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Email</th>
+                  <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Language Pairs</th>
+                  <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Specialties</th>
+                  <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Rates</th>
+                  <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Status</th>
+                  <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Created</th>
+                  <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Actions</th>
                   <th className="text-left p-4 font-medium text-slate-900 w-12"></th>
                 </tr>
               </thead>

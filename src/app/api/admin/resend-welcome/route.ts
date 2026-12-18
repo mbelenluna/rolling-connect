@@ -21,8 +21,11 @@ export async function POST(request: Request) {
 
     if (user.role === 'client') {
       const token = randomBytes(32).toString('hex');
-      await prisma.emailConfirmationToken.create({
-        data: { userId: user.id, token, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) },
+      const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+      await prisma.emailConfirmationToken.upsert({
+        where: { userId: user.id },
+        create: { userId: user.id, token, expiresAt },
+        update: { token, expiresAt },
       });
       const result = await sendEmailConfirmation(email, user.name ?? email, token);
       return NextResponse.json({ ok: result.ok, error: result.error });
