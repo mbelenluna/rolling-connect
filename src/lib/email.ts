@@ -421,7 +421,7 @@ export async function sendOnboardingActivatedEmail(to: string, name: string): Pr
         name,
         [
           'Your onboarding documents are ready! Please sign in to review and sign your agreements and complete the interpreter assessment.',
-          'The assessment takes about 20-30 minutes. Please use a quiet room, a computer with a camera and microphone, and a stable internet connection.',
+          'The assessment takes about 15-20 minutes. Please use a quiet room, a computer with a camera and microphone, and a stable internet connection.',
         ],
         { label: 'Start onboarding', url: `${getBaseUrl()}/onboarding` }
       ),

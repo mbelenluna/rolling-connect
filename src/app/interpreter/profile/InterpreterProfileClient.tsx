@@ -37,7 +37,7 @@ export default function InterpreterProfileClient() {
   useEffect(() => {
     Promise.all([
       fetch('/api/interpreter/profile').then((r) => r.json()),
-      fetch('/api/languages').then((r) => r.json()),
+      fetch('/api/languages?all=1').then((r) => r.json()),
       fetch('/api/specialties').then((r) => r.json()),
       fetch('/api/auth/mfa').then((r) => r.json()),
     ])

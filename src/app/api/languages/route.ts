@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import { FORM_LANGUAGES } from '@/lib/form-languages';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +35,17 @@ const FALLBACK_LANGUAGES = FORM_LANGUAGES.map((l) => ({
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const all = searchParams.get('all') === '1';
+  let all = searchParams.get('all') === '1';
+
+  // QA accounts (comma-separated emails in HUMAN_ALL_LANGUAGES_EMAILS) see every language for human
+  // requests too, so the full request flow can be tested with a language pair no real interpreter has.
+  if (!all) {
+    const testEmails = (process.env.HUMAN_ALL_LANGUAGES_EMAILS ?? 'client@example.com')
+      .split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+    const session = await getServerSession(authOptions);
+    const email = session?.user?.email?.toLowerCase();
+    if (email && testEmails.includes(email)) all = true;
+  }
 
   // AI interpretation supports all languages; human is Spanish-only for now.
   if (all) {
@@ -54,9 +66,8 @@ export async function GET(request: Request) {
     return NextResponse.json([englishEntry, ...normalized]);
   }
 
-  // Human interpreters: Spanish + ASL (VRI only). Expand as more linguists onboard.
+  // Human interpreters: English + Spanish only for now (no ASL interpreters yet). Expand as more linguists onboard.
   const englishEntry = { id: 'fallback-en', code: 'en', name: 'English', active: true, vriOnly: false };
   const spanishEntry = { id: 'fallback-es', code: 'es', name: 'Spanish', active: true, vriOnly: false };
-  const aslEntry = { id: 'fallback-asl', code: 'asl', name: 'ASL (American Sign Language)', active: true, vriOnly: true };
-  return NextResponse.json([englishEntry, spanishEntry, aslEntry]);
+  return NextResponse.json([englishEntry, spanishEntry]);
 }
