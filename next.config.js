@@ -25,6 +25,14 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // The onboarding assessment records the interpreter's camera and microphone.
+        // Declared after the global rule so it overrides Permissions-Policy for these pages only.
+        source: '/onboarding/:path*',
+        headers: [
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=()' },
+        ],
+      },
     ];
   },
 };

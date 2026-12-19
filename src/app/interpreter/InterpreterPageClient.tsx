@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { io } from 'socket.io-client';
 import Link from 'next/link';
+import OnboardingBanner from '@/components/OnboardingBanner';
 import { playNotificationSound, primeAudioForNotifications, stopNotificationSound } from '@/lib/notification-sound';
 import { requestNotificationPermission, showOfferNotification } from '@/lib/browser-notification';
 
@@ -200,6 +201,7 @@ export default function InterpreterPageClient() {
     return (
       <div>
         <h1 className="text-2xl font-bold text-slate-900 mb-6">Interpreter Dashboard</h1>
+        <OnboardingBanner />
         <div className="p-6 bg-amber-50 border border-amber-200 rounded-xl max-w-2xl">
           <h2 className="font-semibold text-amber-900 mb-2">
             {approvalStatus?.rejected ? 'Your account was not approved.' : 'Your account is pending approval.'}
@@ -223,6 +225,8 @@ export default function InterpreterPageClient() {
         <h1 className="text-2xl font-bold text-slate-900">Interpreter Dashboard</h1>
         <p className="text-slate-600 mt-1">Set your availability and receive job offers</p>
       </div>
+
+      <OnboardingBanner />
 
       <div className="mb-8 p-4 bg-white rounded-xl border border-slate-200">
         <h2 className="font-semibold text-slate-900 mb-3">Availability</h2>

@@ -48,3 +48,6 @@ coverage/
 # Misc
 *.pem
 *.key
+
+# local assessment media
+.assessment-storage/

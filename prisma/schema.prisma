@@ -101,6 +101,8 @@ model User {
   mfaCodes             MfaCode[]
   emailConfirmationToken EmailConfirmationToken?
   passwordResetTokens  PasswordResetToken[]
+  interpreterOnboarding InterpreterOnboarding?
+  assessmentAttempts   AssessmentAttempt[]
 }
 
 model Organization {
@@ -378,4 +380,130 @@ model MfaCode {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("mfa_codes")
+}
+
+// ─── Interpreter onboarding & AI qualification ──────────────────────────────
+
+enum OnboardingStatus {
+  ACTIVATED
+  DOCUMENTS_SIGNED
+  ASSESSMENT_SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  RETEST_REQUIRED
+  REJECTED
+}
+
+enum AssessmentStatus {
+  IN_PROGRESS
+  SUBMITTED
+  GRADING
+  GRADED
+  GRADING_FAILED
+}
+
+model InterpreterOnboarding {
+  id               String           @id @default(uuid())
+  userId           String           @unique @map("user_id")
+  status           OnboardingStatus @default(ACTIVATED)
+  activatedAt      DateTime         @default(now()) @map("activated_at")
+  activatedById    String?          @map("activated_by_id")
+  documentsSignedAt DateTime?       @map("documents_signed_at")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents SignedDocument[]
+  attempts  AssessmentAttempt[]
+
+  @@map("interpreter_onboardings")
+}
+
+model SignedDocument {
+  id           String   @id @default(uuid())
+  onboardingId String   @map("onboarding_id")
+  userId       String   @map("user_id")
+  type         String   // NDA | CONTRACTOR_AGREEMENT
+  version      String
+  signedName   String   @map("signed_name")
+  signedAt     DateTime @default(now()) @map("signed_at")
+  ipAddress    String?  @map("ip_address")
+  userAgent    String?  @map("user_agent")
+  contentHash  String   @map("content_hash")
+  pdfKey       String   @map("pdf_key")
+
+  onboarding InterpreterOnboarding @relation(fields: [onboardingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, version])
+  @@index([onboardingId])
+  @@map("signed_documents")
+}
+
+model AssessmentAttempt {
+  id               String           @id @default(uuid())
+  onboardingId     String           @map("onboarding_id")
+  userId           String           @map("user_id")
+  sourceLanguage   String           @default("en") @map("source_language")
+  targetLanguage   String           @map("target_language")
+  attemptNumber    Int              @default(1) @map("attempt_number")
+  status           AssessmentStatus @default(IN_PROGRESS)
+  consentedAt      DateTime?        @map("consented_at")
+  consentVersion   String?          @map("consent_version")
+  englishQuestion  String?          @map("english_question")
+  englishFromAttemptId String?      @map("english_from_attempt_id")
+  scenarioMeta     Json?            @map("scenario_meta")
+  recordingParts   Json             @default("[]") @map("recording_parts")
+  startedAt        DateTime         @default(now()) @map("started_at")
+  submittedAt      DateTime?        @map("submitted_at")
+  gradingStartedAt DateTime?        @map("grading_started_at")
+  gradingAttempts  Int              @default(0) @map("grading_attempts")
+  gradingError     String?          @map("grading_error")
+  gradedAt         DateTime?        @map("graded_at")
+  overallScore     Float?           @map("overall_score")
+  recommendation   String?          // PASS | HUMAN_REVIEW | RETEST
+  criticalErrorCount Int?           @map("critical_error_count")
+  aiConfidence     Float?           @map("ai_confidence")
+  report           Json?
+  adminDecision    String?          @map("admin_decision") // APPROVED | REJECTED | RETEST_REQUESTED
+  adminNotes       String?          @map("admin_notes")
+  reviewedAt       DateTime?        @map("reviewed_at")
+  reviewedById     String?          @map("reviewed_by_id")
+  mediaDeletedAt   DateTime?        @map("media_deleted_at")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  onboarding InterpreterOnboarding @relation(fields: [onboardingId], references: [id], onDelete: Cascade)
+  user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  segments   AssessmentSegment[]
+
+  @@index([userId])
+  @@index([status])
+  @@map("assessment_attempts")
+}
+
+model AssessmentSegment {
+  id                  String   @id @default(uuid())
+  attemptId           String   @map("attempt_id")
+  kind                String   // ENGLISH | INTERPRET
+  orderIndex          Int      @map("order_index")
+  speaker             String?  // PROVIDER | CLIENT (interpret segments)
+  speakerLanguage     String   @map("speaker_language")
+  sourceText          String   @map("source_text")
+  referenceText       String?  @map("reference_text") // reference interpretation
+  promptAudioKey      String?  @map("prompt_audio_key")
+  responseAudioKey    String?  @map("response_audio_key")
+  responseMimeType    String?  @map("response_mime_type")
+  responseDurationMs  Int?     @map("response_duration_ms")
+  voicedMs            Int?     @map("voiced_ms")
+  respondedAt         DateTime? @map("responded_at")
+  transcript          String?
+  transcriptConfidence Float?  @map("transcript_confidence")
+  speechDurationMs    Int?     @map("speech_duration_ms")
+  sttStatus           String?  @map("stt_status") // OK | EMPTY | FAILED | UNSUPPORTED
+  analysis            Json?
+
+  attempt AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, orderIndex])
+  @@map("assessment_segments")
 }

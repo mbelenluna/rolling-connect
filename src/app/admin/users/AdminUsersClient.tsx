@@ -15,9 +15,20 @@ type User = {
   specialties?: string[];
   opiRateCents?: number | null;
   vriRateCents?: number | null;
+  onboardingStatus?: string | null;
 };
 
 type RateEdit = { opiRaw: string; vriRaw: string; saving: boolean; error: string };
+
+const ONBOARDING_LABELS: Record<string, string> = {
+  ACTIVATED: 'Documents pending',
+  DOCUMENTS_SIGNED: 'Assessment pending',
+  ASSESSMENT_SUBMITTED: 'Assessment submitted',
+  UNDER_REVIEW: 'Under review',
+  APPROVED: 'Assessment approved',
+  RETEST_REQUIRED: 'Retest required',
+  REJECTED: 'Assessment rejected',
+};
 
 type Filter = 'all' | 'clients' | 'interpreters';
 
@@ -62,6 +73,36 @@ export default function AdminUsersClient() {
   }, [fetchUsers]);
 
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  // Onboarding activation
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [notifyOnboarding, setNotifyOnboarding] = useState(false);
+  const [onboardingMsg, setOnboardingMsg] = useState('');
+  const toggleSelected = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const startOnboarding = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    setOnboardingMsg('');
+    try {
+      const res = await fetch('/api/admin/onboarding', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userIds: ids, notify: notifyOnboarding }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || 'Failed');
+      setOnboardingMsg(`Onboarding started for ${j.activated} interpreter(s)${j.skipped ? `, ${j.skipped} already active` : ''}${notifyOnboarding ? `, ${j.emailed} emailed` : ''}.`);
+      setSelected(new Set());
+      fetchUsers();
+    } catch (e) {
+      setOnboardingMsg(e instanceof Error ? e.message : 'Failed to start onboarding');
+    }
+  };
 
   // Rate editing state keyed by interpreter userId
   const [rateEdits, setRateEdits] = useState<Record<string, RateEdit>>({});
@@ -195,6 +236,13 @@ export default function AdminUsersClient() {
           <span className={`text-sm font-medium ${approved ? 'text-green-600' : rejected ? 'text-red-600' : 'text-amber-600'}`}>{status}</span>
           {!u.emailConfirmedAt && <span className="ml-2 text-xs text-slate-400">(email unverified)</span>}
         </td>
+        <td className="p-4 text-sm whitespace-nowrap">
+          {u.onboardingStatus ? (
+            <span className="text-slate-700">{ONBOARDING_LABELS[u.onboardingStatus] ?? u.onboardingStatus}</span>
+          ) : (
+            <button onClick={() => startOnboarding([u.id])} className="text-brand-600 hover:underline">Start onboarding</button>
+          )}
+        </td>
         <td className="p-4 text-slate-500 text-sm">{new Date(u.createdAt).toLocaleDateString()}</td>
         <td className="p-4">
           {pending && (
@@ -244,6 +292,9 @@ export default function AdminUsersClient() {
     const edit = rateEdits[u.id];
     return (
       <tr key={u.id} className="border-b border-slate-100">
+        <td className="p-4">
+          <input type="checkbox" checked={selected.has(u.id)} onChange={() => toggleSelected(u.id)} aria-label={`Select ${u.name}`} />
+        </td>
         <td className="p-4">{u.name}</td>
         <td className="p-4">{u.email}</td>
         <td className="p-4 text-slate-600 text-sm max-w-[200px]">{formatLanguagePairs(u.languagePairs ?? [])}</td>
@@ -410,16 +461,35 @@ export default function AdminUsersClient() {
       {(filter === 'all' || filter === 'interpreters') && (
         <section className="mb-8">
           <h2 className="text-lg font-semibold text-slate-900 mb-3">Interpreters</h2>
+          <div className="flex flex-wrap items-center gap-3 mb-3 p-3 bg-white border border-slate-200 rounded-xl">
+            <button
+              onClick={() => startOnboarding(Array.from(selected))}
+              disabled={selected.size === 0}
+              className="px-4 py-2 text-sm bg-brand-600 text-white rounded-lg font-medium hover:bg-brand-700 disabled:opacity-50"
+            >
+              Start onboarding for selected ({selected.size})
+            </button>
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input type="checkbox" checked={notifyOnboarding} onChange={(e) => setNotifyOnboarding(e.target.checked)} />
+              Also send an email notification
+            </label>
+            <button onClick={() => setSelected(new Set(interpreters.filter((u) => !u.onboardingStatus).map((u) => u.id)))} className="text-sm text-brand-600 hover:underline">
+              Select all without onboarding
+            </button>
+            {onboardingMsg && <span role="status" className="text-sm text-slate-700">{onboardingMsg}</span>}
+          </div>
           <div className="overflow-x-auto">
-            <table className="min-w-[1400px] bg-white rounded-xl border border-slate-200">
+            <table className="min-w-[1550px] bg-white rounded-xl border border-slate-200">
               <thead>
                 <tr className="border-b border-slate-200">
+                  <th className="p-4 w-10"><span className="sr-only">Select</span></th>
                   <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Name</th>
                   <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Email</th>
                   <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Language Pairs</th>
                   <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Specialties</th>
                   <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Rates</th>
                   <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Status</th>
+                  <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Onboarding</th>
                   <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Created</th>
                   <th className="text-left p-4 font-medium text-slate-900 whitespace-nowrap">Actions</th>
                   <th className="text-left p-4 font-medium text-slate-900 w-12"></th>

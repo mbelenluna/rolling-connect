@@ -24,6 +24,7 @@ export async function GET() {
       specialties?: string[];
       opiRateCents?: number | null;
       vriRateCents?: number | null;
+      onboardingStatus?: string | null;
     }[];
     try {
       const raw = await prisma.user.findMany({
@@ -36,6 +37,7 @@ export async function GET() {
           rejectedAt: true,
           createdAt: true,
           emailConfirmedAt: true,
+          interpreterOnboarding: { select: { status: true } },
           interpreterProfile: { select: { languagePairs: true, specialties: true, opiRateCents: true, vriRateCents: true } },
         },
         orderBy: { createdAt: 'desc' },
@@ -59,6 +61,7 @@ export async function GET() {
           specialties,
           opiRateCents: profile?.opiRateCents ?? null,
           vriRateCents: profile?.vriRateCents ?? null,
+          onboardingStatus: u.interpreterOnboarding?.status ?? null,
         };
       });
     } catch (prismaErr) {

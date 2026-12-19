@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { registrationCopy } from '@/lib/registration-copy';
 import Image from 'next/image';
+import OnboardingBanner from '@/components/OnboardingBanner';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getTranslation, type TranslationKeys } from '@/lib/translations';
 
@@ -79,6 +80,8 @@ export default function SubscribePage() {
             />
             <h1 className="text-2xl font-bold text-slate-900">{t('interpreterPendingTitle')}</h1>
           </div>
+
+          <OnboardingBanner />
 
           <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
             <p className="text-slate-600">{t('interpreterPendingMessage')}</p>

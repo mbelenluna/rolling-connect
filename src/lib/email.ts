@@ -389,6 +389,94 @@ export async function sendApprovalEmail(
   }
 }
 
+function simpleEmail(name: string, paragraphs: string[], cta?: { label: string; url: string }): string {
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155; max-width: 600px; margin: 0 auto; padding: 24px;">${LOGO_HEADER}
+  <p>Dear ${escapeHtml(name)},</p>
+  ${paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n  ')}
+  ${cta ? `<p><a href="${escapeHtml(cta.url)}" style="display:inline-block;padding:10px 20px;background:#2A61B5;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">${escapeHtml(cta.label)}</a></p>` : ''}
+  <p>Kind regards,<br>
+  Rolling Translations<br>
+  Rolling Connect Team</p>
+</body>
+</html>
+  `.trim();
+}
+
+export async function sendOnboardingActivatedEmail(to: string, name: string): Promise<{ ok: boolean; error?: string }> {
+  if (!process.env.SENDGRID_API_KEY) return { ok: false, error: 'SENDGRID_API_KEY not configured' };
+  try {
+    await sgMail.send({
+      to,
+      from: FROM,
+      replyTo: REPLY_TO,
+      subject: 'Your Rolling Connect onboarding documents are ready',
+      html: simpleEmail(
+        name,
+        [
+          'Your onboarding documents are ready! Please sign in to review and sign your agreements and complete the interpreter assessment.',
+          'The assessment takes about 20-30 minutes. Please use a quiet room, a computer with a camera and microphone, and a stable internet connection.',
+        ],
+        { label: 'Start onboarding', url: `${getBaseUrl()}/onboarding` }
+      ),
+    });
+    return { ok: true };
+  } catch (err) {
+    console.error('Send onboarding activated email error:', err);
+    return { ok: false, error: err instanceof Error ? err.message : 'Failed to send' };
+  }
+}
+
+export async function sendAssessmentReviewedEmail(
+  to: string,
+  name: string,
+  decision: 'APPROVED' | 'REJECTED' | 'RETEST_REQUESTED'
+): Promise<{ ok: boolean; error?: string }> {
+  if (!process.env.SENDGRID_API_KEY) return { ok: false, error: 'SENDGRID_API_KEY not configured' };
+  const content = {
+    APPROVED: {
+      subject: 'Your Rolling Connect assessment has been reviewed: approved',
+      paragraphs: [
+        'Thank you for completing the Rolling Connect interpreter assessment. We have reviewed it and you have passed. Congratulations!',
+        'Rolling Connect is still in its launch phase, so you will not receive live interpretation requests yet. We will email you as soon as your account is enabled to take calls.',
+      ],
+    },
+    RETEST_REQUESTED: {
+      subject: 'Your Rolling Connect assessment has been reviewed: retest needed',
+      paragraphs: [
+        'Thank you for completing the Rolling Connect interpreter assessment. After reviewing it, we would like you to retake it.',
+        'Please sign in to your dashboard to start a new attempt. Use a quiet room and a reliable internet connection and speak clearly.',
+      ],
+    },
+    REJECTED: {
+      subject: 'Your Rolling Connect assessment has been reviewed',
+      paragraphs: [
+        'Thank you for completing the Rolling Connect interpreter assessment. After careful review, we are unable to move forward with your application at this time.',
+        'If you have any questions, please reply to this email.',
+      ],
+    },
+  }[decision];
+  try {
+    await sgMail.send({
+      to,
+      from: FROM,
+      replyTo: REPLY_TO,
+      subject: content.subject,
+      html: simpleEmail(name, content.paragraphs, { label: 'Open your dashboard', url: `${getBaseUrl()}/interpreter` }),
+    });
+    return { ok: true };
+  } catch (err) {
+    console.error('Send assessment reviewed email error:', err);
+    return { ok: false, error: err instanceof Error ? err.message : 'Failed to send' };
+  }
+}
+
 export async function sendNewClientNotification(
   clientName: string,
   clientEmail: string,
