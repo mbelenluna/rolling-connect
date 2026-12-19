@@ -114,7 +114,7 @@ export default function OnboardingHubClient() {
       <section className={`p-5 bg-white rounded-xl border border-slate-200 ${canAssess ? '' : 'opacity-60'}`}>
         <h2 className="font-semibold text-slate-900">Step 2 — Interpreter assessment</h2>
         <p className="text-sm text-slate-600 mt-1">
-          A short English speaking test followed by a live interpreting exercise with two speakers. It takes about 20–30 minutes per language, is recorded on video,
+          A short English speaking test followed by a consecutive interpreting exercise (you listen and take notes, then interpret). It takes about 15–20 minutes per language, is recorded on video,
           and requires a camera, a microphone, a quiet room, and a stable connection.
         </p>
         {!canAssess && <p className="mt-3 text-sm text-amber-700 bg-amber-50 rounded-lg p-3">Sign both documents to unlock the assessment.</p>}

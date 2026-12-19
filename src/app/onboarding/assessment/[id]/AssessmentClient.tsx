@@ -552,11 +552,19 @@ export default function AssessmentClient({ attemptId }: { attemptId: string }) {
           <h2 className="font-semibold text-slate-900">Before you begin</h2>
           <ul className="list-disc pl-5 text-sm text-slate-700 space-y-1">
             <li>Find a quiet room with good lighting. Use headphones if you can.</li>
-            <li>The assessment has two parts: a short English speaking test, then a live interpreting exercise with two speakers.</li>
-            <li>You will hear each speaker only <strong>once</strong>. You may take handwritten notes.</li>
+            <li>The assessment has two parts: a short English speaking test, then a <strong>consecutive interpreting</strong> exercise.</li>
             <li>Your video and audio are recorded for the entire assessment. Do not close or refresh this page.</li>
-            <li>Plan for about 20–30 minutes. If your connection drops, return to this page to resume.</li>
+            <li>Plan for about 15–20 minutes. If your connection drops, return to this page to resume.</li>
           </ul>
+          <div className="p-4 rounded-xl bg-brand-50 border border-brand-200 space-y-2">
+            <h3 className="font-semibold text-brand-900">How the interpreting test works</h3>
+            <p className="text-sm text-brand-900">This is a <strong>consecutive</strong> interpreting test, not simultaneous. You never interpret while the speaker is talking. Each segment has two steps:</p>
+            <ol className="list-decimal pl-5 text-sm text-brand-900 space-y-1">
+              <li><strong>Listen.</strong> Press Press &ldquo;Play segment&rdquo; and listenldquo;Play the speaker&rdquo; and listen to the speaker. The audio plays only once. Take notes in the notes box or on paper if you need to.</li>
+              <li><strong>Interpret.</strong> When the speaker finishes, your recording starts automatically. Interpret what the speaker said into the other language, as if you were interpreting for both people. Press &ldquo;I&apos;m done interpreting&rdquo; when you finish.</li>
+            </ol>
+            <p className="text-sm text-brand-900">There are 6 segments. The speakers alternate between English and the other language, so you will interpret in both directions.</p>
+          </div>
           <div className="space-y-3">
             {Preview}
             {deviceOk && Meter}
@@ -665,9 +673,14 @@ export default function AssessmentClient({ attemptId }: { attemptId: string }) {
             <div className="h-full bg-brand-600" style={{ width: `${(doneCount / total) * 100}%` }} />
           </div>
 
+          <ol className="grid grid-cols-2 gap-2 text-sm" aria-label="Steps">
+            <li className={`p-3 rounded-lg border ${turnStage === 'idle' || turnStage === 'playing' ? 'bg-brand-50 border-brand-300 text-brand-900 font-medium' : 'bg-white border-slate-200 text-slate-500'}`}>1. Listen to the speaker and take notes</li>
+            <li className={`p-3 rounded-lg border ${turnStage === 'recording' || turnStage === 'uploading' ? 'bg-green-50 border-green-300 text-green-900 font-medium' : 'bg-white border-slate-200 text-slate-500'}`}>2. Interpret what you heard</li>
+          </ol>
+
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1">
             <p className="text-sm text-slate-600">{turn.speaker === 'PROVIDER' ? 'The service provider' : 'The client'} will speak in <strong>{turn.language === 'en' ? 'English' : state.targetName}</strong>.</p>
-            <p className="font-semibold text-slate-900">Interpret into {targetLang}.</p>
+            <p className="font-semibold text-slate-900">Afterwards, you will interpret into {targetLang}.</p>
           </div>
 
           {Preview}
@@ -675,14 +688,14 @@ export default function AssessmentClient({ attemptId }: { attemptId: string }) {
 
           {turnStage === 'idle' && (
             <div className="text-center space-y-2">
-              <p className="text-xs text-slate-500">The audio plays once. When it ends, your recording starts automatically.</p>
-              <button onClick={playTurn} className="px-6 py-3 bg-brand-600 text-white rounded-xl font-semibold hover:bg-brand-700">▶ Play segment</button>
+              <p className="text-xs text-slate-500">The speaker talks first and the audio plays only once. Take notes while you listen. When the speaker finishes, your recording starts and you interpret.</p>
+              <button onClick={playTurn} className="px-6 py-3 bg-brand-600 text-white rounded-xl font-semibold hover:bg-brand-700">▶ Play the speaker</button>
             </div>
           )}
-          {turnStage === 'playing' && <p className="text-center text-slate-700 font-medium" role="status">Listening… take notes if you need to.</p>}
+          {turnStage === 'playing' && <p className="text-center text-slate-700 font-medium" role="status">Listening… do not interpret yet. Take notes if you need to.</p>}
           {turnStage === 'recording' && (
             <div className="space-y-3 text-center">
-              <p className="text-green-700 font-semibold" role="status">🎙 Your turn — interpret now ({fmt(elapsedMs)})</p>
+              <p className="text-green-700 font-semibold" role="status">🎙 The speaker has finished. Now interpret what you heard ({fmt(elapsedMs)})</p>
               <button onClick={finishTurn} disabled={elapsedMs < minTurnSecs * 1000} className="px-6 py-3 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 disabled:opacity-40">
                 I&apos;m done interpreting
               </button>
