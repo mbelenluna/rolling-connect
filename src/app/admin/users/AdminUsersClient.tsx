@@ -236,13 +236,6 @@ export default function AdminUsersClient() {
           <span className={`text-sm font-medium ${approved ? 'text-green-600' : rejected ? 'text-red-600' : 'text-amber-600'}`}>{status}</span>
           {!u.emailConfirmedAt && <span className="ml-2 text-xs text-slate-400">(email unverified)</span>}
         </td>
-        <td className="p-4 text-sm whitespace-nowrap">
-          {u.onboardingStatus ? (
-            <span className="text-slate-700">{ONBOARDING_LABELS[u.onboardingStatus] ?? u.onboardingStatus}</span>
-          ) : (
-            <button onClick={() => startOnboarding([u.id])} className="text-brand-600 hover:underline">Start onboarding</button>
-          )}
-        </td>
         <td className="p-4 text-slate-500 text-sm">{new Date(u.createdAt).toLocaleDateString()}</td>
         <td className="p-4">
           {pending && (
@@ -355,6 +348,13 @@ export default function AdminUsersClient() {
         </td>
         <td className="p-4">
           <span className={`text-sm font-medium ${approved ? 'text-green-600' : rejected ? 'text-red-600' : 'text-amber-600'}`}>{status}</span>
+        </td>
+        <td className="p-4 text-sm whitespace-nowrap">
+          {u.onboardingStatus ? (
+            <span className="text-slate-700">{ONBOARDING_LABELS[u.onboardingStatus] ?? u.onboardingStatus}</span>
+          ) : (
+            <button onClick={() => startOnboarding([u.id])} className="text-brand-600 hover:underline">Start onboarding</button>
+          )}
         </td>
         <td className="p-4 text-slate-500 text-sm">{new Date(u.createdAt).toLocaleDateString()}</td>
         <td className="p-4">

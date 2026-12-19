@@ -17,20 +17,12 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=()',
+            value: 'camera=(self), microphone=(self), geolocation=()',
           },
           {
             key: 'Strict-Transport-Security',
             value: 'max-age=63072000; includeSubDomains; preload',
           },
-        ],
-      },
-      {
-        // The onboarding assessment records the interpreter's camera and microphone.
-        // Declared after the global rule so it overrides Permissions-Policy for these pages only.
-        source: '/onboarding/:path*',
-        headers: [
-          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=()' },
         ],
       },
     ];
