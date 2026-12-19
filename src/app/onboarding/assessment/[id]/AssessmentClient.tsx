@@ -560,7 +560,7 @@ export default function AssessmentClient({ attemptId }: { attemptId: string }) {
             <h3 className="font-semibold text-brand-900">How the interpreting test works</h3>
             <p className="text-sm text-brand-900">This is a <strong>consecutive</strong> interpreting test, not simultaneous. You never interpret while the speaker is talking. Each segment has two steps:</p>
             <ol className="list-decimal pl-5 text-sm text-brand-900 space-y-1">
-              <li><strong>Listen.</strong> Press Press &ldquo;Play segment&rdquo; and listenldquo;Play the speaker&rdquo; and listen to the speaker. The audio plays only once. Take notes in the notes box or on paper if you need to.</li>
+              <li><strong>Listen.</strong> Press &ldquo;Play the speaker&rdquo; and listen to the speaker. The audio plays only once. Take notes in the notes box or on paper if you need to.</li>
               <li><strong>Interpret.</strong> When the speaker finishes, your recording starts automatically. Interpret what the speaker said into the other language, as if you were interpreting for both people. Press &ldquo;I&apos;m done interpreting&rdquo; when you finish.</li>
             </ol>
             <p className="text-sm text-brand-900">There are 6 segments. The speakers alternate between English and the other language, so you will interpret in both directions.</p>
